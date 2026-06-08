@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>俄式复古工业风·CRT六爻占卜终端</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <style>
+        /* === 全局偏冷调深色桌面背景 === */
+        body {
+            margin: 0; padding: 0;
+            background: radial-gradient(circle at 50% 50%, #151a22, #07090d);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; font-family: 'Courier New', Courier, monospace;
+            overflow: hidden; user-select: none;
+            position: relative;
+        }
+
+        /* === 电视机整体重型箱体 === */
+        .tv-cube {
+            position: relative; width: 900px; height: 580px;
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            border-radius: 20px; padding: 22px; box-sizing: border-box;
+            background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0), linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            background-size: 3px 3px, 100% 100%;
+            box-shadow: inset 2px 2px 0px rgba(255,255,255,0.15), inset -3px -3px 5px rgba(0,0,0,0.6), 0 10px 0 #111111, 0 25px 50px rgba(0, 0, 0, 0.65);            
+            display: flex; align-items: center; justify-content: space-between;
+            transition: filter 0.5s ease;
+            z-index: 5;
+        }
+
+        /* === 前面板整体嵌套 === */
+        .tv-front-panel {
+            width: 100%; height: 100%; background: #000000; border-radius: 12px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px; box-sizing: border-box; box-shadow: inset 4px 4px 12px rgba(0,0,0,0.9);
+        }
+
+        /* === 4:3 CRT 显像管内凹框架 === */
+        .screen-bezel {
+            position: relative; width: 600px; height: 450px; background: #050505;
+            border-radius: 40px / 28px; border: 20px solid #161616; box-sizing: border-box;
+            box-shadow: inset 6px 6px 18px rgba(0,0,0,0.95), inset -4px -4px 12px rgba(255,255,255,0.02), 0 2px 5px rgba(255,255,255,0.05); 
+            overflow: hidden;
+        }
+
+        /* === 实际 CRT 屏幕容器 === */
+        .screen {
+            position: relative; width: 100%; height: 100%; 
+            background: 
+                radial-gradient(circle at 50% 50%, rgba(255, 211, 101, 0.03) 0%, rgba(0, 0, 0, 0) 80%),
+                repeating-linear-gradient(0deg, #020402 0px, #020402 1.5px, #060b06 1.5px, #060b06 3px);
+            border-radius: 4%; box-shadow: inset 0 0 50px rgba(0, 0, 0, 1); overflow: hidden;
+        }
+
+        /* === 故障艺术合成层样式表 === */
+        @keyframes scanline-flow { 0% { background-position: 0 0; } 100% { background-position: 0 100%; } }
+        @keyframes glitch-jitter {
+            0% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg) brightness(1); }
+            2% { transform: translate(-1px, 1px) skewX(-0.5deg); filter: brightness(1.1); }
+            4% { transform: translate(1px, -0.5px) skewX(1deg); }
+            6% { transform: translate(0, 0) skewX(0deg); filter: brightness(1); }
+            72% { transform: translate(0, 0) skewX(0deg); }
+            74% { transform: translate(2px, -1px) skewX(0.5deg); filter: hue-rotate(45deg) brightness(1.15); }
+            76% { transform: translate(-0.5px, 1px) skewX(-1deg); }
+            78% { transform: translate(0, 0) skewX(0deg); filter: brightness(1); }
+            100% { transform: translate(0, 0) skewX(0deg); }
+        }
+        @keyframes screen-impact-shake {
+            0% { transform: translate(0, 0) scale(1); background-color: transparent; }
+            15% { transform: translate(-8px, 5px) scale(1.02); background-color: rgba(196, 82, 4, 0.25); } 
+            40% { transform: translate(4px, -3px) scale(0.99); background-color: rgba(255, 211, 101, 0.15); }
+            65% { transform: translate(0, 0) scale(1); background-color: transparent; }
+            100% { transform: translate(0, 0) scale(1); background-color: transparent; }
+        }
+        @keyframes dynamic-burn-shake {
+            0% { transform: translate(0, 0) rotate(0deg); filter: brightness(1.1) contrast(1.1); }
+            20% { transform: translate(-4px, 3px) rotate(-0.5deg); filter: brightness(1.4); }
+            40% { transform: translate(4px, -2px) rotate(0.5deg); }
+            60% { transform: translate(-3px, -3px) rotate(-1deg); filter: brightness(1.7); }
+            80% { transform: translate(3px, 4px) rotate(0.5deg); }
+            100% { transform: translate(0, 0) rotate(0deg); filter: brightness(1); }
+        }
+
+        .crt-reflection-1 {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, transparent 10%, rgba(255, 255, 255, 0.15) 35%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.15) 65%, transparent 90%);
+            background-size: 300% 300%; animation: reflect-flow 6s linear infinite;
+            pointer-events: none !important; z-index: 20; mix-blend-mode: soft-light; opacity: 0.5; 
+        }
+        @keyframes reflect-flow { 0% { background-position: -100% -100%; } 100% { background-position: 200% 200%; } }
+
+        .glitch-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none !important; z-index: 18; animation: glitch-jitter 6s linear infinite;
+        }
+
+        .scanlines {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0.5) 3px, rgba(0, 0, 0, 0.5) 4px);
+            background-size: 100% 8px; z-index: 19; pointer-events: none !important; animation: scanline-flow 12s linear infinite;
+        }
+
+        .impact-shaker-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none !important; z-index: 17; }
+        .tv-cube.glitch-trigger .impact-shaker-layer { animation: screen-impact-shake 0.38s cubic-bezier(.36,.07,.19,.97) both; }
+        .tv-cube.burn-shaking .impact-shaker-layer { animation: dynamic-burn-shake 0.08s infinite linear; }
+
+        #noiseCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        #burningCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 45; display: none; pointer-events: none; }
+
+        .screen-content {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0;
+            color: #ffd365; text-shadow: 0 0 8px rgba(255, 211, 101, 0.85); box-sizing: border-box; z-index: 2; font-size: 16px;
+        }
+        .tv-cube.power-on .screen-content { opacity: 1; }
+        .screen-fade { animation: screenFadeIn 0.3s cubic-bezier(0.1, 1, 0.1, 1) forwards; }
+        @keyframes screenFadeIn { 0% { filter: brightness(0) blur(1px); opacity: 0.6; } 100% { filter: brightness(1) blur(0px); opacity: 1; } }
+        
+        @keyframes crtBeamExpand {
+            0% { transform: scaleY(0.01) scaleX(0); filter: brightness(5); background: #fdf6cc; }
+            40% { transform: scaleY(0.01) scaleX(1); filter: brightness(3); background: #ffd365; }
+            100% { transform: scaleY(1) scaleX(1); filter: brightness(1); background: transparent; }
+        }
+        .tv-cube.booting .screen { animation: crtBeamExpand 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        .menu-title, .about-header, .board-title { 
+            text-align: center; font-family: 'Arial Black', 'Impact', sans-serif;
+            font-size: 26px; font-weight: 900; letter-spacing: 2px; color: #c45204; 
+            text-shadow: -2px -2px 0 #000000, 2px -2px 0 #000000, -2px 2px 0 #000000, 2px 2px 0 #000000, 0 0 10px rgba(196, 82, 4, 0.85);
+            margin-bottom: 25px; border-bottom: 3px solid #c45204; padding-bottom: 12px;
+        }
+
+        .menu-options { list-style: none; padding: 0; margin: 0; }
+        .menu-item { padding: 14px 20px; font-size: 18px; font-weight: bold; color: rgba(255, 211, 101, 0.45); transition: transform 0.1s; }
+        .menu-item .arrow-placeholder { display: inline-block; width: 25px; font-weight: 900; } 
+        .menu-item.active { background-color: #ffd365; color: #000000; font-weight: 900; transform: scale(1.03); box-shadow: 0 4px 0 #000000; text-shadow: none; }
+
+        .display-state-container { display: none; flex-direction: column; justify-content: center; height: 100%; width: 100%; box-sizing: border-box; padding: 30px; }
+        .self-test { line-height: 1.6; font-weight: bold; }
+        .matrix-grid {
+            border: 2px solid rgba(255, 211, 101, 0.4); height: 140px; margin-top: 15px;
+            background: linear-gradient(0deg, transparent 24%, rgba(255,211,101,0.03) 25%, rgba(255,211,101,0.03) 26%, transparent 27%), linear-gradient(90deg, transparent 24%, rgba(255,211,101,0.03) 25%, rgba(255,211,101,0.03) 26%, transparent 27%);
+            background-size: 20px 20px;
+        }
+        
+        .input-container { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 25px; margin-top: -15px; position: relative; }
+        .crt-input {
+            width: 75%; padding: 14px; background: rgba(0, 0, 0, 0.9); border: 2px solid #ffd365; border-radius: 4px;
+            color: #ffd365; font-family: 'Courier New', monospace; font-size: 16px; text-align: center; outline: none;
+            box-shadow: 0 0 10px rgba(255, 211, 101, 0.2), inset 0 0 6px rgba(0,0,0,0.9); box-sizing: border-box;
+        }
+        .crt-input:focus { box-shadow: 0 0 15px rgba(255, 211, 101, 0.5), inset 0 0 6px rgba(0,0,0,0.9); }
+        .divination-arena { position: relative; width: 100%; height: 100%; display: none; overflow: hidden; perspective: 1000px; }
+        
+        .hexagram-visual-gate { position: absolute; left: 20px; top: 45px; display: flex; flex-direction: column-reverse; gap: 5px; font-weight: bold; z-index: 6; }
+        .yao-line-node { font-size: 13px; line-height: 1.4; letter-spacing: 1px; height: 18px; color: #ffd365; background: #000000; padding: 1px 6px; border-radius: 3px; border-left: 2px solid #ffd365; box-shadow: 1px 1px 0 #000; }
+        .yao-line-node.changing { color: #c45204; border-left-color: #c45204; text-shadow: 0 0 4px #c45204; }
+
+        .coin-sandbox-plate { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; }
+        .coin-3d-node { position: absolute; width: 52px; height: 52px; transform-style: preserve-3d; pointer-events: none; left: 0; top: 0; will-change: transform; }
+        .coin-face { position: absolute; width: 100%; height: 100%; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: 'SimSun', 'Georgia', serif; font-weight: bold; backface-visibility: hidden; }
+        .coin-face.face-front { transform: rotateY(0deg); border: 2.5px solid #ffd365; background: rgba(0, 0, 0, 0.5); color: #ffd365; font-size: 18px; filter: drop-shadow(0 0 3px rgba(255, 211, 101, 0.7)); }
+        .coin-face.face-front .coin-inner-square { width: 17px; height: 17px; border: 2px solid #ffd365; background: transparent; position: absolute; }
+        .coin-face.face-back { transform: rotateY(180deg); border: none; background: radial-gradient(circle at 40% 40%, #7d5724 0%, #4a3212 60%, #261805 100%); color: #2b1d0b; font-size: 20px; box-shadow: inset 2px 2px 3px rgba(255,255,255,0.15), inset -3px -3px 4px rgba(0,0,0,0.8), 0 0 6px rgba(0, 0, 0, 0.8); }
+        .coin-face.face-back .coin-solid-center { width: 17px; height: 17px; background: #2b1d0b; box-shadow: inset 1px 1px 2px rgba(0,0,0,0.5), 1px 1px 0px rgba(255,255,255,0.05); position: absolute; border-radius: 2px; }
+
+        .coin-label-tag { position: absolute; font-size: 12px; font-weight: bold; color: #ffd365; background: #000000; padding: 1px 4px; border: 1px solid #ffd365; border-radius: 3px; opacity: 0; z-index: 12; pointer-events: none; transform: translate(-50%, 0); }
+        .action-dock-panel { width: 100%; text-align: center; position: absolute; bottom: 25px; left: 0; pointer-events: auto !important; z-index: 30; }
+        .hardcore-mechanical-btn { width: 140px; height: 42px; outline: none; border: 2px solid #ffd365; border-radius: 6px; font-family: 'Arial Black', 'Impact', sans-serif; font-size: 14px; font-weight: 900; letter-spacing: 1px; color: #ffd365; text-shadow: 0 0 6px rgba(255, 211, 101, 0.855); cursor: pointer; box-sizing: border-box; background: repeating-linear-gradient(180deg, #444 0px, #444 1px, #333 2px, #333 3px); box-shadow: 0 4px 0px #1a1a1a, 0 6px 10px rgba(0,0,0,0.8), inset 1px 1px 2px rgba(255,255,255,0.25), inset -3px -3px 4px rgba(0,0,0,0.6); transform: translateY(0); transition: filter 0.2s, transform 0.08s, box-shadow 0.08s, border-color 0.2s; }
+        .hardcore-mechanical-btn:hover:not(:disabled) { border-color: #ffffff; filter: brightness(1.2); text-shadow: 0 0 10px #ffffff, 0 0 15px #ffd365; }
+        .hardcore-mechanical-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0px #111, 0 2px 4px rgba(0,0,0,0.9), inset 2px 2px 6px rgba(0,0,0,0.8); filter: brightness(0.9); }
+        .hardcore-mechanical-btn:disabled { border-color: #444; color: #555; text-shadow: none; background: #222; box-shadow: inset 1px 1px 3px rgba(0,0,0,0.8); cursor: not-allowed; }
+        .btn-stage-control { width: 170px; height: 44px; font-size: 15px; }
+        .status-log-text { font-size: 13px; font-weight: bold; color: #ffd365; margin-top: 12px; opacity: 0.8; text-shadow: -1px -1px 0 #000000, 1px 1px 0 #000000; }
+        .hint-text { position: absolute; bottom: 5px; width: 100%; left: 0; text-align: center; color: #ffd365; opacity: 0.65; font-size: 12px; }
+
+        .vignette-heavy { position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-shadow: inset 0 0 80px rgba(0,0,0,0.95); z-index: 11; pointer-events: none; }
+        
+        /* 加载状态层结构布局 */
+        .loading-screen-layer { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            background: transparent; z-index: 23; display: none; 
+            flex-direction: column; align-items: center; justify-content: flex-start; 
+            box-sizing: border-box; overflow: hidden;
+            padding-top: 25px; 
+        }
+        
+        /* 环境图层相互隔离定位 */
+        .tv-test-decorations-global { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            pointer-events: none; 
+            z-index: 10; 
+            display: none;
+            box-sizing: border-box;
+        }
+        .tv-bar-left-fixed { 
+            position: absolute; left: 45px; top: 20px; width: 28px; height: 371px; opacity: 0.8;
+            background: linear-gradient(180deg, #c45204 0%, #c45204 50%, #ffd365 50%, #ffd365 100%); 
+        }
+        .tv-bar-right-fixed { 
+            position: absolute; right: 45px; top: 20px; width: 28px; height: 371px; opacity: 0.8;
+            background: linear-gradient(180deg, #ffd365 0%, #ffd365 50%, #c45204 50%, #c45204 85%, #111111 85%, #111111 100%); 
+        }
+        
+        /* 四角定位小圆盘 */
+        .corner-disk { position: absolute; width: 50px; height: 50px; border-radius: 50%; border: 2px solid #ffd365; background: radial-gradient(circle at 40% 40%, #000 0%, #000 40%, transparent 42%), repeating-conic-gradient(#000 0deg 90deg, #ffd365 90deg 180deg); opacity: 0.65; }
+        .disk-tl { top: 10px; left: 5px; } .disk-tr { top: 10px; right: 5px; } .disk-bl { bottom: 10px; left: 5px; } .disk-br { bottom: 10px; right: 5px; }
+        
+        /* 测试大圆盘 */
+        .test-card-disc { 
+            position: relative; width: 310px; height: 310px; border-radius: 50%; 
+            border: 4px solid #ffd365; box-sizing: border-box; background: #000000; 
+            box-shadow: 0 0 30px rgba(196, 82, 4, 0.4); transform: scale(0); opacity: 0; 
+            overflow: hidden; z-index: 5; 
+        }
+        .card-inner-segment { position: absolute; width: 100%; left: 0; }
+        .card-inner-segment segment-top-bars { top: 0; height: 60px; background: #000000; display: flex; flex-direction: column; justify-content: flex-end; }
+        .ldo-tv-header { background: #c45204; color: #000000; font-family: 'Arial Black', sans-serif; font-size: 16px; font-weight: 900; text-align: center; width: 100px; margin: 0 auto 5px auto; letter-spacing: 1px; border: 1px solid #ffd365; }
+        .top-ticks { height: 18px; width: 100%; background: repeating-linear-gradient(90deg, #ffd365 0px, #ffd365 12px, #000000 12px, #000000 24px); }
+        .segment-color-bars { top: 60px; height: 95px; background: linear-gradient(90deg, #ffd365 0%, #ffd365 20%, #c45204 20%, #c45204 40%, #222222 40%, #222222 60%, #e5a93c 60%, #e5a93c 80%, #843102 80%, #843102 100%); }
+        .segment-middle-grating { top: 155px; height: 65px; background: #000000; border-top: 2px solid #ffd365; border-bottom: 2px solid #ffd365; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+        .middle-center-split { width: 24px; height: 100%; background: #c45204; position: absolute; left: 50%; transform: translateX(-50%); border-left: 2px solid #ffd365; border-right: 2px solid #ffd365; box-sizing: border-box; }
+        .grating-lines-container { width: 100%; height: 100%; background: repeating-linear-gradient(90deg, #000000 0px, #000000 3px, #ffd365 3px, #ffd365 6px); }
+        .segment-grayscale-stairs { top: 220px; height: 40px; background: linear-gradient(90deg, #000000 0%, #312412 25%, #6d512a 50%, #ba8e50 75%, #ffd365 100%); }
+        .card-inner-segment segment-bottom-reflect { bottom: 0; height: 60px; background: #000000; display: flex; align-items: flex-start; justify-content: center; }
+        .bottom-yellow-plate { width: 70%; height: 25px; background: #ffd365; position: relative; display: flex; justify-content: center; }
+        .bottom-red-center { width: 24px; height: 100%; background: #c45204; }
+
+        .static-glitch-text-box { 
+            position: relative; 
+            font-family: monospace; font-size: 14px; font-weight: 900; 
+            color: #ffd365; text-shadow: 0 0 6px #ffd365; text-align: center; 
+            width: 100%; display: none; pointer-events: none; z-index: 6; 
+            margin-top: 12px; line-height: 1.4;
+        }
+        .loading-orange-title { 
+            position: relative;
+            font-family: 'Arial Black', sans-serif; font-size: 15px; font-weight: 900; 
+            color: #c45204; text-shadow: 0 0 8px rgba(196,82,4,0.9); 
+            margin-top: 8px; opacity: 0; letter-spacing: 2px; z-index: 6; 
+        }
+
+        /* === 右读古籍版面布局箱体 === */
+        .interpretation-mega-box {
+            display: none; width: 100%; height: 100%; position: absolute; top: 0; left: 0;
+            z-index: 26; box-sizing: border-box; padding: 35px 30px;
+            background: radial-gradient(circle at 50% 50%, #050806 0%, #010202 100%);
+            box-shadow: inset 0 0 60px rgba(255,211,101,0.02);
+            align-items: center; justify-content: center;
+        }
+
+        /* 左侧卦象容器位置 */
+        .interp-left-column {
+            position: absolute; left: 35px; width: 160px; height: 144px;
+            display: flex; justify-content: center; align-items: center;
+            top: 50%;                    
+            bottom: auto;                 
+            transform: translateY(-50%);  
+        }
+        .panel-left-ascii-art {
+            display: flex; flex-direction: column-reverse; 
+            gap: 12px; 
+            color: #ffd365; 
+            filter: drop-shadow(0 0 5px rgba(255, 211, 101, 0.6));
+        }
+        
+        /* 所有卦象展现容器，强制绑定统一的等高宽中文字体体系 */
+        .panel-left-ascii-art div, .ticket-ascii-gua div { 
+            font-size: 16px; 
+            line-height: 16px; 
+            height: 16px;
+            white-space: pre; 
+            font-family: 'SimSun', 'STSong', monospace; 
+            letter-spacing: 0px;
+            position: relative;
+            display: block;
+            text-align: left;
+            margin: 0 auto;
+        }
+
+        /* 变爻状态圆圈/叉绝对悬浮定位，不挤压中央重心 */
+        .panel-left-ascii-art div span.yao-status-mark {
+            position: absolute;
+            left: 105%;
+            top: 0;
+            white-space: nowrap;
+            font-family: monospace;
+        }
+
+        /* 右侧正文流包围盒 */
+        .interp-right-column {
+            position: absolute; 
+            left: 220px;  
+            right: 40px;  
+            height: 144px;   
+            top: 50%;                      
+            bottom: auto;                 
+            transform: translateY(-50%);  
+            display: flex; justify-content: flex-start; align-items: flex-start;
+            box-sizing: border-box;
+        }
+        
+        .scrollable-vertical-text {
+            writing-mode: vertical-rl; text-orientation: mixed;
+            height: 100%; width: 100%;
+            position: absolute; top: 0; right: 0; 
+            font-family: "Nom Na Tong", "SimSun", "STSong", serif;
+            color: #ffd365; text-shadow: 0 0 6px rgba(255, 211, 101, 0.4);
+            box-sizing: border-box; text-align: justify;
+            overflow-x: auto; overflow-y: hidden;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .scrollable-vertical-text::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scroll-hint-bar {
+            position: absolute; bottom: 42px; left: 0; width: 100%;
+            text-align: center; color: rgba(255, 211, 101, 0.5);
+            font-size: 11px; font-weight: bold; letter-spacing: 1px;
+            font-family: monospace; z-index: 35; pointer-events: none;
+            animation: hintPulse 2.5s infinite ease-in-out;
+            text-shadow: 0 0 4px rgba(255, 211, 101, 0.3);
+        }
+        @keyframes hintPulse {
+            0%, 100% { opacity: 0.3; transform: scale(0.98); }
+            50% { opacity: 0.75; transform: scale(1); color: #ffd365; text-shadow: 0 0 6px #ffd365; }
+        }
+
+        /* 块级列排盘文字对齐样式 */
+        .text-layer-title {
+            display: inline-block; vertical-align: top;
+            color: #ffd365; font-size: 24px; font-weight: 900; 
+            margin-left: 20px; margin-bottom: 0; padding: 0;
+            text-shadow: 0 0 12px rgba(255, 211, 101, 0.85);
+            letter-spacing: 4px; line-height: 1.2;
+        }
+        .text-layer-body {
+            display: inline-block; vertical-align: top;
+            color: rgba(255, 211, 101, 0.85); font-size: 14px; 
+            line-height: 1.85; 
+            letter-spacing: 0px; font-weight: bold;
+            padding: 0; margin: 0;
+        }
+
+        /* 用于高精确捕获的单字外裹标签 */
+        .burn-trace-char {
+            display: inline-block;
+            position: relative;
+            font-style: normal;
+        }
+
+        /* === 延迟分支交互遮罩层 === */
+        .interp-action-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.95); z-index: 40;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            gap: 25px; opacity: 0;
+        }
+        .ending-btn-group { display: flex; gap: 35px; }
+        .burn-action-btn { border-color: #c45204; color: #c45204; text-shadow: 0 0 6px rgba(196,82,4,0.8); }
+        .burn-action-btn:hover:not(:disabled) { border-color: #ff4500; text-shadow: 0 0 10px #ff4500; color: #ff4500; }
+
+        /* 纯黑终局终端面板 */
+        .terminal-ending-box {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000000; z-index: 50; display: none;
+            align-items: center; justify-content: center; box-sizing: border-box;
+        }
+        .terminal-mini-text {
+            color: #ffd365; font-family: monospace; font-size: 12px; letter-spacing: 2px;
+            text-align: center; opacity: 0; text-shadow: 0 0 5px rgba(255, 211, 101, 0.7);
+        }
+
+        /* === 全网页悬浮多方案渐变流动的保存结局面板 === */
+        .state-saving-box {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vw;
+            height: 100vh;
+            z-index: 100; display: none;
+            align-items: center; justify-content: center; box-sizing: border-box;
+            background: transparent; pointer-events: auto; 
+        }
+        
+        @keyframes dynamicNeonFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .saving-ticket-box {
+            width: 320px; height: 480px;
+            background-size: 400% 400%;
+            animation: dynamicNeonFlow 15s ease infinite;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 30px rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 30px rgba(255, 255, 255, 0.1);
+            box-sizing: border-box; padding: 25px;
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: space-between; 
+            opacity: 0; transform: scale(0.85);
+            font-family: 'Courier New', 'Consolas', monospace;
+            pointer-events: auto;
+            position: relative;
+            color: #ffffff !important;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        /* === 6种不同的多元极光流动渐变方案样式配置 === */
+        .saving-ticket-box.theme-starry-dusk { background-image: linear-gradient(-45deg, #3A3A6E, #5C5C9A, #8B88BE, #BBA4D8, #DBBEDE, #F4DCE6); }
+        .saving-ticket-box.theme-peach-oolong { background-image: linear-gradient(-45deg, #E08B68, #EFA585, #F4C0A0, #EBC8A8, #DBBFA0, #F6EBD8); }
+        .saving-ticket-box.theme-mint-soda { background-image: linear-gradient(-45deg, #5CB8A8, #86CEBE, #AEDDCE, #CFE8D6, #E4F0DE); }
+        .saving-ticket-box.theme-scattered-gradient { background-image: linear-gradient(-45deg, #BBECE6, #C4EB89, #D4E2CF, #E47E5F, #BBECE6); }
+        .saving-ticket-box.theme-polar-neon { background-image: linear-gradient(-45deg, #ff00cc, #3333ff, #ffcc00, #ff00cc); }
+        .saving-ticket-box.theme-golden-dune { background-image: linear-gradient(-45deg, #1c1917, #78350f, #f59e0b, #fef3c7, #1c1917); }
+
+        .saving-ticket-box .ticket-ascii-gua { color: #ffffff !important; }
+        .saving-ticket-box .ticket-engraved-code { color: rgba(255, 255, 255, 0.6) !important; border-top-color: rgba(255, 255, 255, 0.25) !important; }
+        .ticket-center-wrapper { width: 100%; display: grid; place-items: center; gap: 25px; margin-top: auto; margin-bottom: auto; }
+        .ticket-ascii-gua { display: flex; flex-direction: column-reverse; gap: 6px; color: #ffffff !important; font-weight: bold; margin: 0 auto; padding: 0; width: fit-content; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15)); }
+        
+        .ticket-text-stream { width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; font-size: 15px; font-weight: bold; text-align: center; line-height: 1.6; flex-grow: 0; }
+        .ticket-line-row { opacity: 0; height: 24px; visibility: hidden; white-space: nowrap; overflow: hidden; letter-spacing: 2px; margin: 0 auto; padding: 0; text-align: center; width: 100%; }
+        .ticket-engraved-code { font-size: 11px; color: rgba(255, 255, 255, 0.5); letter-spacing: 1px; margin-top: 0; border-top: 1px dashed rgba(255,255,255,0.2); padding-top: 8px; width: 100%; text-align: center; opacity: 0; flex-shrink: 0; }
+        .ticket-restart-hint { position: absolute; bottom: 10px; font-size: 11px; color: rgba(255, 255, 255, 0.6); letter-spacing: 1px; display: none; width: 100%; text-align: center; animation: hintPulse 2s infinite ease-in-out; text-shadow: 0 0 4px rgba(0,0,0,0.3); }
+
+        /* === 右侧独立机械控制面板 === */
+        .control-panel { width: 220px; height: 450px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 5px 0 5px 15px; box-sizing: border-box; }
+        .brand-zone { text-align: center; width: 100%; }
+        .brand-plate { font-size: 16px; font-weight: 900; color: #cccccc; letter-spacing: 3px; text-shadow: -1px -1px 0px #000, 1px 1px 1px #444; }
+        .knob-box { text-align: center; position: relative; width: 100%; }
+        .knob-pointer { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); width: 5px; height: 24px; background: linear-gradient(90deg, #444, #000); border-radius: 2px; box-shadow: 1px 2px 2px rgba(0,0,0,0.4); }
+        .knob-label { color: #8c8c8c; font-size: 11px; font-weight: bold; display: block; margin-bottom: 8px; }
+        .knob-body { width: 76px; height: 76px; background: radial-gradient(circle at 35% 35%, #ffffff 0%, #d8d8d8 25%, #aaaaaa 65%, #888888 100%); border-radius: 50%; margin: 0 auto; position: relative; cursor: grab; border: 1px solid #777; box-shadow: 0 8px 14px rgba(0,0,0,0.6), inset 2px 2px 3px rgba(255,255,255,0.9), inset -3px -3px 5px rgba(0,0,0,0.3); transition: transform 0.12s cubic-bezier(0.25, 1, 0.5, 1); }
+        .knob-body::before { content: ''; position: absolute; top: 4px; left: 4px; right: 4px; bottom: 4px; border-radius: 50%; border: 2px dashed rgba(0,0,0,0.12); }
+        .knob-body.pressed { transform: scale(0.93) rotate(var(--knob-rotation, 0deg)) !important; box-shadow: 0 3px 6px rgba(0,0,0,0.7), inset 1px 1px 2px rgba(255,255,255,0.9) !important; }
+        #menuKnob { transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1); }
+        .indicator-dock { display: flex; align-items: center; justify-content: center; margin-top: 5px; }
+        .led { width: 8px; height: 8px; background-color: #2b0b0b; border-radius: 50%; box-shadow: inset 1px 1px 2px #000, 1px 1px 0px rgba(255,255,255,0.1); }
+        .tv-cube.power-on .led { background-color: #ff3333; box-shadow: 0 0 10px #ff3333, inset 1px 1px 2px rgba(255,255,255,0.6); animation: ledPulse 2s infinite ease-in-out alternate; }
+        .speaker-grille { width: 145px; height: 125px; background: #2a2a2a; border-radius: 8px; border: 2px solid #151515; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; box-shadow: inset 2px 2px 6px rgba(0,0,0,0.7), 1px 1px 1px rgba(255,255,255,0.05); }
+        .speaker-line { height: 3px; background: #111111; border-radius: 1px; }
+
+        /* === 烧香模块样式专用补强 === */
+        .time-roller {
+            font-family: monospace; font-size: 32px; font-weight: 900;
+            padding: 6px 16px; border: 2px solid transparent; border-radius: 4px;
+            color: rgba(255, 211, 101, 0.35); background: rgba(0,0,0,0.3);
+            cursor: pointer; transition: all 0.2s ease;
+        }
+        .time-roller.active {
+            border-color: #ffd365 !important; color: #ffd365 !important;
+            background: rgba(255, 211, 101, 0.12);
+            text-shadow: 0 0 10px rgba(255,211,101,0.8);
+        }
+        @keyframes ledPulse { 0% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        .final-result-board { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="tv-cube" id="tvBox">
+        <div class="impact-shaker-layer"></div>
+
+        <div class="tv-front-panel">
+            
+            <div class="screen-bezel">
+                <div class="screen" id="mainScreenNode">
+                    <div class="crt-reflection-1"></div>
+                    <div class="glitch-overlay"></div>
+                    <div class="scanlines"></div>
+                    <div class="vignette-heavy"></div>
+                    
+                    <canvas id="noiseCanvas"></canvas>
+                    <canvas id="burningCanvas"></canvas>
+
+                    <div class="tv-test-decorations-global" id="globalDecorations">
+                        <div class="tv-bar-left-fixed"></div>
+                        <div class="tv-bar-right-fixed"></div>
+                        <div class="corner-disk disk-tl"></div>
+                        <div class="corner-disk disk-tr"></div>
+                        <div class="corner-disk disk-bl"></div>
+                        <div class="corner-disk disk-br"></div>
+                    </div>
+                    
+                    <div class="screen-content" id="screenContentLayer">
+                        
+                        <div class="display-state-container self-test" id="stateBootUI">
+                            <div class="menu-title" style="border:none; margin:0; padding:0; text-align:left;">SYSTEM BOOTING</div>
+                            <div>LINE FREQUENCY: 15.625 KHZ [OK]</div>
+                            <div>ANODE VOLTAGE : 25 KV     [OK]</div>
+                            <div>MATRIX INITIALIZATION ACTIVE...</div>
+                            <div class="matrix-grid"></div>
+                        </div>
+                        
+                        <div class="display-state-container" id="stateOracleUI">
+                            <div class="input-container" id="oracleContentBox">
+                                <input type="text" id="oracleInput" class="crt-input" placeholder="在此敲入你的困惑..." autocomplete="off" maxlength="30">
+                                <button id="oracleSubmitBtn" class="hardcore-mechanical-btn">确定</button>
+                                <div class="hint-text">确认占卜困惑，激活六爻能量法阵</div>
+                            </div>
+                        </div>
+
+                        <div class="divination-arena" id="stateDivinationPlayUI">
+                            <div class="hexagram-visual-gate" id="hexagramVisualGate"></div>
+
+                            <div class="coin-sandbox-plate" id="coinSandboxPlate">
+                                <div class="coin-3d-node" id="coin_0">
+                                    <div class="coin-face face-front"><div class="coin-inner-square"></div>正</div>
+                                    <div class="coin-face face-back"><div class="coin-solid-center"></div>卦</div>
+                                </div>
+                                <div class="coin-3d-node" id="coin_1">
+                                    <div class="coin-face face-front"><div class="coin-inner-square"></div>正</div>
+                                    <div class="coin-face face-back"><div class="coin-solid-center"></div>卦</div>
+                                </div>
+                                <div class="coin-3d-node" id="coin_2">
+                                    <div class="coin-face face-front"><div class="coin-inner-square"></div>正</div>
+                                    <div class="coin-face face-back"><div class="coin-solid-center"></div>卦</div>
+                                </div>
+                                
+                                <div class="coin-label-tag" id="coinLabel_0"></div>
+                                <div class="coin-label-tag" id="coinLabel_1"></div>
+                                <div class="coin-label-tag" id="coinLabel_2"></div>
+                            </div>
+                            
+                            <div class="arena-ui-overlay">
+                                <div class="arena-header">
+                                    <span id="oracleQueryRecord">问: </span>
+                                    <span id="throwCountProgress">卦象生成中... 0/6</span>
+                                </div>
+                                
+                                <div class="action-dock-panel" id="actionDockPanel">
+                                    <button class="hardcore-mechanical-btn btn-stage-control" id="actionStageBtn">开始投掷</button>
+                                    <div class="status-log-text" id="statusLogText">请点击按钮启动内卦连投 (连续自动投掷3次)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="loading-screen-layer" id="loadingScreenNode">
+                            <div class="test-card-disc" id="testCardDisc">
+                                <div class="card-inner-segment segment-top-bars">
+                                    <div class="ldo-tv-header">LDO TV</div>
+                                    <div class="top-ticks"></div>
+                                </div>
+                                <div class="card-inner-segment segment-color-bars"></div>
+                                <div class="card-inner-segment segment-middle-grating">
+                                    <div class="grating-lines-container"></div>
+                                    <div class="middle-center-split"></div>
+                                </div>
+                                <div class="card-inner-segment segment-grayscale-stairs"></div>
+                                <div class="card-inner-segment segment-bottom-reflect">
+                                    <div class="bottom-yellow-plate">
+                                        <div class="bottom-red-center"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="static-glitch-text-box" id="glitchTextBox">
+                                <div>天机.sys CONNECTING...</div>
+                                <div style="font-size: 12px; opacity:0.7; margin-top:2px;">[ 01010100 01001001 ]</div>
+                                <div style="font-size: 11px; color:#c45204; margin-top:2px;">DATA_COLLAPSE_DETECTED</div>
+                            </div>
+                            <div class="loading-orange-title" id="loadingOrangeTitle">天机演算中...</div>
+                        </div>
+
+                        <div class="interpretation-mega-box" id="stateInterpretationUI">
+                            <div class="interp-left-column">
+                                <div class="panel-left-ascii-art" id="interpLeftAsciiGua"></div>
+                            </div>
+                            <div class="interp-right-column">
+                                <div class="scrollable-vertical-text" id="interpRightVerticalText"></div>
+                            </div>
+                            <div class="scroll-hint-bar" id="interpScrollHint">[ ◄ 鼠标拖拽或触屏左右滑动以阅读完整天机 ► ]</div>
+                            
+                            <div class="interp-action-overlay" id="interpActionOverlay">
+                                <div class="status-log-text" style="font-size:15px; letter-spacing:1px; margin-bottom:10px;">天机已现，汝将如何交付此心执念？</div>
+                                <div class="ending-btn-group">
+                                    <button class="hardcore-mechanical-btn burn-action-btn" id="burnEndingBtn">焚烧</button>
+                                    <button class="hardcore-mechanical-btn" id="saveActionBtn">保存</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="display-state-container" id="stateIncenseUI" style="display:none; flex-direction:column; align-items:center; justify-content:flex-start; height:100%; padding:25px 30px; box-sizing:border-box; overflow:hidden;">
+                            <div class="menu-title" style="width:100%; text-align:center; color:#c45204; border-bottom:3px solid #c45204; padding-bottom:12px; margin-bottom:20px;">烧香化厄</div>
+                            
+                            <div id="incenseAppealPane" style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:25px; width:100%; position:relative;">
+                                <input type="text" id="incenseAppealInput" class="crt-input" placeholder="在此敲入你对神的诉求..." autocomplete="off" maxlength="30">
+                                <button id="incenseAppealSubmitBtn" class="hardcore-mechanical-btn">确认</button>
+                                <div class="hint-text" style="position:static; margin-top:10px; width:100%; text-align:center;">心诚则灵，诉诸神明以化解此间执厄</div>
+                            </div>
+
+                            <div id="incenseTimePane" style="display:none; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:22px; width:100%; position:relative;">
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <div class="time-roller" id="rollerHour">00</div>
+                                    <div style="color:#ffd365; font-size:28px; font-weight:900;">:</div>
+                                    <div class="time-roller active" id="rollerMin">01</div>
+                                </div>
+                                <button id="incenseSelectBtn" class="hardcore-mechanical-btn">选择</button>
+                                <div class="hint-text" style="position:static; margin-top:10px; width:100%; text-align:center;">扭动“切换菜单旋钮”调数，点击时/分切换，扭动“开始旋钮”确认</div>
+                            </div>
+
+                            <div id="incenseIgnitePane" style="display:none; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:25px; width:100%;">
+                                <div style="position:relative; height:160px; width:120px; display:flex; justify-content:center; align-items:flex-end; gap:16px; border-bottom:4px solid #222; padding-bottom:4px;">
+                                    <div style="width:4px; height:130px; background:#5c4033; border-radius:2px; opacity:0.85;"></div>
+                                    <div style="width:4px; height:150px; background:#5c4033; border-radius:2px; opacity:0.85;"></div>
+                                    <div style="width:4px; height:130px; background:#5c4033; border-radius:2px; opacity:0.85;"></div>
+                                </div>
+                                <div style="color:#ffd365; font-weight:bold; font-size:15px; text-align:center; text-shadow:0 0 8px #ffd365; animation:ledPulse 1.2s infinite ease-in-out alternate;">[ 鼠标长按屏幕任意处点燃高香 ]</div>
+                            </div>
+
+                            <div id="incenseBurningPane" style="display:none; flex-direction:column; align-items:center; justify-content:space-between; height:100%; width:100%; padding:10px 0;">
+                                <div id="incenseTimerDisplay" style="font-size:42px; font-weight:900; color:#ffd365; text-shadow:0 0 15px rgba(255,211,101,0.8); font-family:monospace; letter-spacing:2px;">01:00</div>
+                                <div style="position:relative; height:180px; width:160px; display:flex; justify-content:center; align-items:flex-end; gap:20px; margin-bottom:12px;">
+                                    <div style="position:relative; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; width:10px;">
+                                        <div class="incense-flame" style="width:6px; height:6px; background:#ff4500; border-radius:50%; box-shadow:0 0 8px #ff4500, 0 0 15px #ffcc00; position:absolute; bottom:125px; transition:bottom 0.2s;"></div>
+                                        <div class="incense-stick-active" id="stick_0" style="width:4px; height:130px; background:linear-gradient(to bottom, #999 0%, #5c4033 8px); border-radius:2px; transform-origin:bottom; transition:transform 0.2s;"></div>
+                                    </div>
+                                    <div style="position:relative; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; width:10px;">
+                                        <div class="incense-flame" style="width:6px; height:6px; background:#ff4500; border-radius:50%; box-shadow:0 0 8px #ff4500, 0 0 15px #ffcc00; position:absolute; bottom:145px; transition:bottom 0.2s;"></div>
+                                        <div class="incense-stick-active" id="stick_1" style="width:4px; height:150px; background:linear-gradient(to bottom, #999 0%, #5c4033 8px); border-radius:2px; transform-origin:bottom; transition:transform 0.2s;"></div>
+                                    </div>
+                                    <div style="position:relative; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; width:10px;">
+                                        <div class="incense-flame" style="width:6px; height:6px; background:#ff4500; border-radius:50%; box-shadow:0 0 8px #ff4500, 0 0 15px #ffcc00; position:absolute; bottom:125px; transition:bottom 0.2s;"></div>
+                                        <div class="incense-stick-active" id="stick_2" style="width:4px; height:130px; background:linear-gradient(to bottom, #999 0%, #5c4033 8px); border-radius:2px; transform-origin:bottom; transition:transform 0.2s;"></div>
+                                    </div>
+                                    <div style="position:absolute; bottom:-5px; width:100px; height:16px; background:#1a1a1a; border:2px solid #ffd365; border-radius:6px; box-shadow:inset 0 0 6px #000, 0 2px 4px rgba(0,0,0,0.5);"></div>
+                                </div>
+                                <div class="hint-text" style="position:static; opacity:0.5; font-size:11px;">静心观照，恶业随烟散尽</div>
+                            </div>
+
+                            <div id="incenseFinishedPane" style="display:none; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:15px; width:100%;">
+                                <div style="font-size:26px; font-weight:900; color:#c45204; text-shadow:-2px -2px 0 #000, 2px -2px 0 #000, 0 0 15px #c45204; text-align:center; letter-spacing:2px; animation:ledPulse 0.5s infinite alternate;">香已燃尽，厄运消解</div>
+                                <div style="color:#ffd365; font-size:12px; opacity:0.6; font-family:monospace;">[ SYSTEM AUTOMATIC RETURNING... ]</div>
+                            </div>
+                        </div>
+
+                        <div class="terminal-ending-box" id="terminalEndingBox">
+                            <div class="terminal-mini-text" id="terminalMiniText">“天机已焚，心安即是归处。”</div>
+                        </div>
+
+                        <div class="display-state-container" id="stateMenuUI">
+                            <div class="menu-title">CONFIG MENU</div>
+                            <ul class="menu-options" id="menuOptionsList"></ul>
+                            <div class="hint-text">扭动"菜单旋钮"循环切换，扭动"开始旋钮"确认进入</div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="brand-zone">
+                    <div class="brand-plate">PANDA-CRT</div>
+                    <div class="indicator-dock"><div class="led"></div></div>
+                </div>
+                <div class="knob-box">
+                    <span class="knob-label">扭动开始</span>
+                    <div class="knob-body" id="powerKnob"><div class="knob-pointer"></div></div>
+                </div>
+                <div class="knob-box">
+                    <span class="knob-label">扭动切换菜单</span>
+                    <div class="knob-body" id="menuKnob"><div class="knob-pointer"></div></div>
+                </div>
+                <div class="speaker-grille">
+                    <div class="speaker-line"></div><div class="speaker-line"></div>
+                    <div class="speaker-line"></div><div class="speaker-line"></div>
+                    <div class="speaker-line"></div><div class="speaker-line"></div>
+                    <div class="speaker-line"></div><div class="speaker-line"></div>
+                    <div class="speaker-line"></div><div class="speaker-line"></div>
+                    <div class="speaker-line"></div><div class="speaker-line"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="state-saving-box" id="stateSavingBox">
+        <div class="saving-ticket-box" id="savingTicketBox">
+            
+            <div class="ticket-center-wrapper">
+                <div class="ticket-ascii-gua" id="ticketAsciiGua"></div>
+                <div class="ticket-text-stream" id="ticketTextStream"></div>
+            </div>
+
+            <div class="ticket-engraved-code" id="ticketEngravedCode"></div>
+            <div class="ticket-restart-hint" id="ticketRestartHint">[ 点击空白处返回占卜界面 ]</div>
+        </div>
+    </div>
+
+    <script>
+        // === DOM 节点挂载 ===
+        const tvBox = document.getElementById('tvBox');
+        const noiseCanvas = document.getElementById('noiseCanvas');
+        const ctx = noiseCanvas.getContext('2d');
+        const burningCanvas = document.getElementById('burningCanvas');
+        const burnCtx = burningCanvas.getContext('2d');
+        const globalDecorations = document.getElementById('globalDecorations');
+        
+        const powerKnob = document.getElementById('powerKnob');
+        const menuKnob = document.getElementById('menuKnob');
+        const screenContentLayer = document.getElementById('screenContentLayer');
+        
+        const stateUIs = {
+            BOOTING: document.getElementById('stateBootUI'),
+            ORACLE: document.getElementById('stateOracleUI'),
+            DIVINATION_PLAY: document.getElementById('stateDivinationPlayUI'),
+            MENU: document.getElementById('stateMenuUI'),
+            INTERPRETATION: document.getElementById('stateInterpretationUI'),
+            INCENSE: document.getElementById('stateIncenseUI')
+        };
+        
+        const oracleInput = document.getElementById('oracleInput');
+        const oracleSubmitBtn = document.getElementById('oracleSubmitBtn');
+        const menuOptionsList = document.getElementById('menuOptionsList');
+
+        const hexagramVisualGate = document.getElementById('hexagramVisualGate');
+        const oracleQueryRecord = document.getElementById('oracleQueryRecord');
+        const throwCountProgress = document.getElementById('throwCountProgress');
+        const actionStageBtn = document.getElementById('actionStageBtn');
+        const statusLogText = document.getElementById('statusLogText');
+        const coinSandboxPlate = document.getElementById('coinSandboxPlate');
+
+        const loadingScreenNode = document.getElementById('loadingScreenNode');
+        const glitchTextBox = document.getElementById('glitchTextBox');
+        const testCardDisc = document.getElementById('testCardDisc');
+        const loadingOrangeTitle = document.getElementById('loadingOrangeTitle');
+
+        const interpretationMegaBox = document.getElementById('stateInterpretationUI');
+        const interpLeftAsciiGua = document.getElementById('interpLeftAsciiGua');
+        const interpRightVerticalText = document.getElementById('interpRightVerticalText');
+        const interpScrollHint = document.getElementById('interpScrollHint');
+        
+        const interpActionOverlay = document.getElementById('interpActionOverlay');
+        const burnEndingBtn = document.getElementById('burnEndingBtn');
+        const saveActionBtn = document.getElementById('saveActionBtn');
+        const terminalEndingBox = document.getElementById('terminalEndingBox');
+        const terminalMiniText = document.getElementById('terminalMiniText');
+
+        const stateSavingBox = document.getElementById('stateSavingBox');
+        const savingTicketBox = document.getElementById('savingTicketBox');
+        const ticketAsciiGua = document.getElementById('ticketAsciiGua');
+        const ticketTextStream = document.getElementById('ticketTextStream');
+        const ticketEngravedCode = document.getElementById('ticketEngravedCode');
+        const ticketRestartHint = document.getElementById('ticketRestartHint');
+
+        let systemState = 'OFF'; 
+        let userRawQuestionText = ""; 
+        let interpretationTimer = null; 
+
+        const menuData = [
+            { id: 'ORACLE',   label: 'CH 01 [六爻算卦]' },
+            { id: 'INCENSE',  label: 'CH 02 [烧香化厄]' }
+        ];
+        let currentMenuIndex = 0;
+        let audioCtx = null;
+        let isFuriousNoise = false;
+        let throwHistory = []; 
+
+        let isCoinPhysicsRunning = false;
+        let loopAnimationId = null;
+        let coinPhysicsArray = [
+            { id: 'coin_0', labelId: 'coinLabel_0', x: 0, y: 0, vx: 0, vy: 0, rx: 65, ry: 0, rz: 0, vrx: 0, vry: 0, vrz: 0, side: 1, bounceCount: 0, squish: 1 },
+            { id: 'coin_1', labelId: 'coinLabel_1', x: 0, y: 0, vx: 0, vy: 0, rx: 65, ry: 0, rz: 0, vrx: 0, vry: 0, vrz: 0, side: 1, bounceCount: 0, squish: 1 },
+            { id: 'coin_2', labelId: 'coinLabel_2', x: 0, y: 0, vx: 0, vy: 0, rx: 65, ry: 0, rz: 0, vrx: 0, vry: 0, vrz: 0, side: 1, bounceCount: 0, squish: 1 }
+        ];
+        let currentLoopThrowCount = 0; 
+        const TARGET_TABLE_Y = 225; 
+        let whistleNode = null;
+
+        let incenseSubState = 'APPEAL'; 
+        let incenseAppealText = ""; 
+        let incenseHour = 0;
+        let incenseMin = 1; // 已修改：初始默认状态改为 1 分钟
+        let activeTimeField = 'MIN'; 
+        let incenseInterval = null;
+        let incenseIgniteTimeout = null;
+        let incenseTotalSeconds = 0;
+        let incenseRemainingSeconds = 0;
+        const initialStickHeights = [130, 150, 130];
+
+        const hexagramsDB = {
+            "111111": { title: "乾為天", report: "【大吉】天道剛健。運勢正盛，宜自強不息、果斷行事，切防物極必反。" },
+            "000000": { title: "地為坤", report: "【平吉】地勢寬厚。當前運勢内斂，宜包容隱忍、守正待時，忌輕舉妄动。" },
+            "010001": { title: "水雷屯", report: "【凶帶吉】萬事起头難。冰雪初融、动盪未定，宜積蓄力量，切忌盲目冒進。" },
+            "100010": { title: "山水蒙", report: "【中平】啟蒙待發。前景模糊，智慧未開，宜虛心求教、聽取長者訓誡。" },
+            "111010": { title: "水天需", report: "【中吉】密雲不雨，時機未至，宜克制急躁，守正待機，吃喝寬心。" },
+            "010111": { title: "天水訟", report: "【中凶】爭訟有險。內外不和，多生口舌，宜退讓止爭，利見大人。" },
+            "000100": { title: "地水師", report: "【慢平】地下藏水。行軍統兵之象，需嚴格自律，依賴团队借力，宜擇賢而從。" },
+            "001000": { title: "水地比", report: "【大吉】水親于地。親和相依，貴人扶持。但做事切莫落于人後。" },
+            "111011": { title: "风天小畜", report: "【中平】力量微薄。密云不雨，雖有遠大志向但時機尚早，宜儲蓄才德。" },
+            "110111": { title: "天泽履", report: "【平吉】如履虎尾。防步步驚心。尊紀守法、禮貌待人則可化險為夷。" },
+            "000111": { title: "地天泰", report: "【大吉】地天交泰。三陽開泰，上下通達，諸事順遂，宜銳意進取。" },
+            "111000": { title: "天地否", report: "【大凶】天地不交。運勢閉塞阻滯，小人得勢，宜內斂退守以自保。" },
+            "101111": { title: "天火同人", report: "【大吉】天下同心。利于集體協作，走入人群開拓事业，所求皆得。" },
+            "111101": { title: "火天大有", report: "【大吉】日麗中天。運勢通達，財富聚集，宜保持謙遜，忌驕傲自滿。" },
+            "000100": { title: "地山謙", report: "【大吉】尊高而光. 內高外低，謙受益，滿招损。諸事皆吉，平穩長久。" },
+            "001000": { title: "雷地豫", report: "【吉】順时依勢。歡乐愉悅，利于建侯行師。需提防沉溺享乐流于怠惰。" },
+            "100110": { title: "泽雷随", report: "【中吉】隨緣順應。棄旧迎新，跟隨主流或智者而行，不宜一意孤行。" },
+            "011001": { title: "山风蛊", report: "【中凶】革新挽救. 物腐蟲生，面臨整頓，宜痛下決心掃除沉痾。" },
+            "000011": { title: "地泽临", report: "【大吉】以上臨下。好運降臨，勢头正旺。但需防八月有凶，宜居安思危。" },
+            "110000": { title: "风地观", report: "【中平】觀察省思。當前宜靜不宜动，多觀摩、多反省，蓄勢待發。" },
+            "100101": { title: "火雷噬嗑", report: "【中平】咬碎阻礙。事情多有波折法規限制，需痛下決心嚴明執法、掃除障礙。" },
+            "101001": { title: "山火贲", report: "【中平】外飾內质。裝飾表面，雖有小利但不宜長久，應注重本質充实。" },
+            "100000": { title: "山地剥", report: "【大凶】碩果僅存。群陰剝陽，運勢跌入谷底，切记盲目投資，唯宜隱忍。" },
+            "000001": { title: "地雷复", report: "【大吉】一陽復始。萬物生機悄然萌發，困境已过，宜循序漸進。" },
+            "100111": { title: "天雷无妄", report: "【中平】順應自然。切勿心存妄想與僥倖，若行投機之事必遭无妄之災。" },
+            "111001": { title: "山天大畜", report: "【大吉】大有積蓄。蓄力已久，利涉大川。宜大膽出行或進行重大決策。" },
+            "100001": { title: "山雷颐", report: "【慢平】地下藏水。行軍統兵之象，需嚴格自律，依賴团队借力，宜擇賢而從。" },
+            "011110": { title: "泽风大过", report: "【凶】本末倒置。負擔過重，如棟樑彎曲。宜小心應對，防重大危機。" },
+            "010010": { title: "坎為水", report: "【大凶】重重險陷。水流不盈，危機四伏. 当下宜堅守誠信，謹慎脫險。" },
+            "101101": { title: "離為火", report: "【中吉】附麗光明。運勢如日中天，但也如火易烈，宜保持柔順、切忌急躁。" },
+            "001110": { title: "泽山咸", report: "【大吉】心心相印。感應相通，男女交往、商业合作大吉，順遂自然。" },
+            "011100": { title: "雷风恒", report: "【吉】持之以恆。运势平穩，忌頻繁變更計劃，堅守正道與初心則吉。" },
+            "111100": { title: "天山遁", report: "【小凶】全身而退。小人勢長，君子引遁。宜及早抽身，退守自保。" },
+            "001111": { title: "雷天大壮", report: "【中吉】聲勢盛大。力量強大，但也容易盲目自負，切忌羝羊觸藩、縶足不前。" },
+            "101000": { title: "火地晋", report: "【大吉】旭日东升。求職、晉升、學业运势極佳，宜大膽展现自身才華。" },
+            "000101": { title: "地火明夷", report: "【大凶】鳳凰折翼。光明受損，環境險惡，宜內斂聰明、韜光養晦。" },
+            "101011": { title: "风火家人", report: "【吉】內外有序。注重家庭開支，男主外女主內，嚴守本分，治家則國治。" },
+            "110101": { title: "火眼睽", report: "【中平】二女同居。背道而馳，意見分歧。求大同存小異，小事可成。" },
+            "001010": { title: "水山蹇", report: "【凶】寸步難行。前方大川險阻，宜止步不前，往西南方向、尋找貴人扶持。" },
+            "010100": { title: "雷水解", report: "【中吉】春雷解凍。危難已散，宜把握時机快速解決遺留問題，不宜遷延。" },
+            "110001": { title: "山流损", report: "【中平】損己利人。當前虽有損失，但若能堅守誠信、减損欲望，終得大吉。" },
+            "100011": { title: "风雷益", report: "【大吉】風雷激盪。利益兼併，利涉大川。若能推己及人、廣施恩德最吉。" },
+            "011111": { title: "泽天夬", report: "【中凶】決斷清除。群陽決陰，決裂在即。宜公開宣佈、防小人暗算。" },
+            "111110": { title: "天风姤", report: "【凶】不期而遇。一陰始生，女壯勿娶. 谨防桃色糾紛或突發的暗中隱患。" },
+            "000110": { title: "泽地萃", report: "【大吉】菁英薈萃。群聚相融，財源廣進。利涉大川，宜建立宏大事业。" },
+            "011000": { title: "地风升", report: "【大吉】積小成大。如木生地下，逐步上升。名利雙收，利见大人。" },
+            "010110": { title: "泽水困", report: "【大凶】水入泽底。山窮水盡，言語難信。宜堅守貞操、靜待轉機。" },
+            "011010": { title: "水风井", report: "【中平】改邑不改井. 源遠流長，求財求事穩步前進，注意維護基本盘。" },
+            "101110": { title: "泽火革", report: "【吉】顺天应人. 時機成熟，面臨重大變革，革故鼎新，順應潮流大吉。" },
+            "011101": { title: "火风鼎", report: "【大吉】三足鼎立。大顯身手，得貴人提攜，基业穩固，諸事亨通。" },
+            "001001": { title: "震為雷", report: "【中平】雷霆驚天. 臨危不乱，震驚百里。驚恐之後是平靜，處變不驚則吉。" },
+            "100100": { title: "艮為山", report: "【中平】动靜得宜. 行止有度，時止則止，時行則行。克制私欲方獲安寧。" },
+            "110010": { title: "风山渐", report: "【大吉】循序漸進。鸿雁翱翔，進度緩慢但根基極穩，利于婚嫁與遠行。" },
+            "010011": { title: "雷泽归妹", report: "【凶】本末倒置。浮躁盲目，动而有凶。所求之事名不副實，不宜承諾。" },
+            "001101": { title: "雷火丰", report: "【吉】日中則昃。盛大繁榮，財運亨通。但需防物極必反，防範內部危机。" },
+            "101100": { title: "火山旅", report: "【中平】羈旅在外。顛沛流离，不安其居。此卦利小人不利君子，宜低调。" },
+            "011011": { title: "巽為风", report: "【中吉】隨風潜入。謙遜柔順，廣納言路。生意、合同等多需借助外力。" },
+            "110110": { title: "兑為泽", report: "【吉】剛內柔外。喜悅相通，利于谈判、公關、戀爱. 需防口舌是非。" },
+            "110010": { title: "风水涣", report: "【中吉】風行水上。組織渙散，人心不齊。宜建立共同信仰、乘舟濟险。" },
+            "010011": { title: "水泽节", report: "【中平】天地節制。適度克制、量入為出。但苦節不可貞，忌過度嚴苛。" },
+            "110011": { title: "风泽中孚", report: "【大吉】诚信立本。豚魚皆吉，利涉大川。唯有以誠相待方能突破困境。" },
+            "001100": { title: "雷山小过", report: "【平凶】小有过越。飛鳥遺音，宜下不宜上。小事可行，大事切忌盲动。" },
+            "101010": { title: "水火既濟", report: "【小吉】水火交融。諸事初成、各方平衡，盛極必衰，宜居安思危。" },
+            "010101": { title: "火水未濟", report: "【凶帶吉】黎明之暗。事物尚未定型，困阻中孕育新機，宜謹慎籌謀。" }
+        };
+
+        function getGanZhiYear(year) {
+            const tianGan = ["庚", "辛", "壬", "癸", "甲", "乙", "丙", "丁", "戊", "己"];
+            const diZhi = ["申", "酉", "戌", "亥", "子", "丑", "寅", "卯", "辰", "巳", "午", "未"];
+            let gIdx = (year - 4) % 10; if (gIdx < 0) gIdx += 10;
+            let dIdx = (year - 4) % 12; if (dIdx < 0) dIdx += 12;
+            return tianGan[gIdx] + diZhi[dIdx];
+        }
+
+        function getHexagramInfo(binaryStr) {
+            if (hexagramsDB[binaryStr]) return hexagramsDB[binaryStr];
+            let yangCount = (binaryStr.match(/1/g) || []).length;
+            if (yangCount === 3) return { title: "陰陽交錯卦", report: "【中平】局勢多變。正處事物轉折節點，宜審時度勢，順应造化。" };
+            return { title: "天機演化卦", report: "【吉凶參半】錯綜複雜。萬物演化中，宜沉穩行事，靜觀外在信號。" };
+        }
+
+        function changeSystemState(nextState) {
+            systemState = nextState;
+            Object.values(stateUIs).forEach(ui => ui.style.display = 'none');
+            loadingScreenNode.style.display = 'none';
+            interpretationMegaBox.style.display = 'none';
+            interpActionOverlay.style.display = 'none';
+            interpActionOverlay.style.opacity = '0';
+            terminalEndingBox.style.display = 'none';
+            burningCanvas.style.display = 'none';
+            globalDecorations.style.display = 'none'; 
+            stateSavingBox.style.display = 'none'; 
+            ticketRestartHint.style.display = 'none'; 
+            
+            if (nextState !== 'SAVING_ENDING' && nextState !== 'SAVING_BLACKOUT') {
+                tvBox.style.filter = "none";
+            }
+            
+            if(interpretationTimer) { clearTimeout(interpretationTimer); interpretationTimer = null; }
+            
+            if (incenseInterval) { clearInterval(incenseInterval); incenseInterval = null; }
+            if (incenseIgniteTimeout) { clearTimeout(incenseIgniteTimeout); incenseIgniteTimeout = null; }
+
+            screenContentLayer.classList.remove('screen-fade');
+            void screenContentLayer.offsetWidth; 
+            screenContentLayer.classList.add('screen-fade');
+
+            if (nextState === 'BOOTING') {
+                stateUIs.BOOTING.style.display = 'flex';
+            } else if (nextState === 'ORACLE') {
+                stateUIs.ORACLE.style.display = 'flex';
+                oracleInput.value = ''; oracleInput.disabled = false; oracleSubmitBtn.disabled = false;
+                setTimeout(() => oracleInput.focus(), 60);
+            } else if (nextState === 'DIVINATION_PLAY') {
+                stateUIs.DIVINATION_PLAY.style.display = 'block';
+                resetDivinationSandbox(); 
+            } else if (nextState === 'MENU') {
+                stateUIs.MENU.style.display = 'flex';
+                buildMenuDOM();
+            } else if (nextState === 'INTERPRETATION') {
+                interpretationMegaBox.style.display = 'flex'; 
+                renderDynamicInterpretationReport();
+            } else if (nextState === 'SAVING_ENDING') {
+                stateSavingBox.style.display = 'flex';
+            } else if (nextState === 'INCENSE') {
+                stateUIs.INCENSE.style.display = 'flex';
+                switchIncenseSubPane('APPEAL'); 
+            }
+        }
+
+        function buildMenuDOM() {
+            menuOptionsList.innerHTML = '';
+            menuData.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = `menu-item ${index === currentMenuIndex ? 'active' : ''}`;
+                const arrow = index === currentMenuIndex ? '&gt; ' : '&nbsp;&nbsp;';
+                li.innerHTML = `<span class="arrow-placeholder">${arrow}</span>${item.label}`;
+                menuOptionsList.appendChild(li);
+            });
+        }
+
+        const crtGrayPool = [30, 60, 90, 120]; 
+        function renderNoise() {
+            if (!noiseCanvas.width || !noiseCanvas.height) return;
+            const imgData = ctx.createImageData(noiseCanvas.width, noiseCanvas.height);
+            const data = imgData.data; const len = data.length;
+            const isPowerOn = (systemState !== 'OFF');
+            const density = isFuriousNoise ? 0.0 : (isPowerOn ? 0.992 : 0.0); 
+
+            for (let i = 0; i < len; i += 4) {
+                if (Math.random() > density) {
+                    let gray = isFuriousNoise ? (Math.random() > 0.5 ? 255 : 0) : crtGrayPool[Math.floor(Math.random() * crtGrayPool.length)];
+                    data[i] = gray; data[i+1] = gray; data[i+2] = gray;
+                    data[i+3] = isFuriousNoise ? 255 : (isPowerOn ? 8 : 240);
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            requestAnimationFrame(renderNoise);
+        }
+        function syncSize() { 
+            noiseCanvas.width = 560; noiseCanvas.height = 410; 
+            burningCanvas.width = 560; burningCanvas.height = 410;
+        }
+        syncSize(); renderNoise();
+
+        function initAudioSystem() { if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } }
+        
+        function playClickSound() {
+            initAudioSystem(); if(audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime; const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(145, now); osc.frequency.exponentialRampToValueAtTime(15, now + 0.03);
+            gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.005, now + 0.03);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.03);
+        }
+
+        function playCrtPowerOnSound() {
+            initAudioSystem(); const now = audioCtx.currentTime;
+            const oscLow = audioCtx.createOscillator(); const gainLow = audioCtx.createGain();
+            oscLow.type = 'sawtooth'; oscLow.frequency.setValueAtTime(95, now); oscLow.frequency.exponentialRampToValueAtTime(42, now + 1.3);
+            gainLow.gain.setValueAtTime(0.55, now); gainLow.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+            oscLow.connect(gainLow); gainLow.connect(audioCtx.destination);
+            
+            const oscHigh = audioCtx.createOscillator(); const gainHigh = audioCtx.createGain();
+            oscHigh.type = 'sine'; oscHigh.frequency.setValueAtTime(13500, now); gainHigh.gain.setValueAtTime(0.06, now); gainHigh.gain.exponentialRampToValueAtTime(0.001, now + 1.7);
+            oscHigh.connect(gainHigh); gainHigh.connect(audioCtx.destination);
+            oscLow.start(now); oscLow.stop(now + 1.3); oscHigh.start(now); oscHigh.stop(now + 1.7);
+        }
+
+        function playWoodFishSound() {
+            initAudioSystem(); if(audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime; const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(120, now + 0.07);
+            gain.gain.setValueAtTime(0.28, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.07);
+        }
+
+        function playCoinImpactSound() {
+            initAudioSystem(); const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(175, now); osc.frequency.exponentialRampToValueAtTime(50, now + 0.1);
+            gain.gain.setValueAtTime(0.3, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.setValueAtTime(240, now);
+            osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.1);
+        }
+
+        function startCoinWhistleSound() {
+            initAudioSystem(); const now = audioCtx.currentTime;
+            whistleNode = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            whistleNode.type = 'sine'; whistleNode.frequency.setValueAtTime(700, now); whistleNode.frequency.linearRampToValueAtTime(1100, now + 0.35);
+            gain.gain.setValueAtTime(0.02, now); gain.gain.linearRampToValueAtTime(0.001, now + 0.4);
+            whistleNode.connect(gain); gain.connect(audioCtx.destination); whistleNode.start(now); whistleNode.stop(now + 0.4);
+        }
+
+        let whiteNoiseSource = null;
+        function startFuriousWhiteNoise(volume = 0.42) {
+            initAudioSystem(); const bufferSize = 2 * audioCtx.sampleRate;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) { output[i] = Math.random() * 2.0 - 1.0; }
+            whiteNoiseSource = audioCtx.createBufferSource(); whiteNoiseSource.buffer = noiseBuffer; whiteNoiseSource.loop = true;
+            const gainNode = audioCtx.createGain(); gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+            whiteNoiseSource.connect(gainNode); gainNode.connect(audioCtx.destination);
+            whiteNoiseSource.start();
+        }
+        function stopFuriousWhiteNoise() { if (whiteNoiseSource) { try { whiteNoiseSource.stop(); } catch(e){} whiteNoiseSource = null; } }
+
+        function playTypewriterTickAudio() {
+            initAudioSystem(); if(audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime; const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(800 + Math.random()*400, now);
+            gain.gain.setValueAtTime(0.015, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.015);
+        }
+
+        function playBurnSizzlingAudio(durationMs) {
+            initAudioSystem(); const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(60, now);
+            osc.frequency.linearRampToValueAtTime(45, now + durationMs/1000);
+            gain.gain.setValueAtTime(0.25, now); gain.gain.linearRampToValueAtTime(0.01, now + durationMs/1000);
+            const lowpass = audioCtx.createBiquadFilter(); lowpass.type = 'lowpass'; lowpass.frequency.setValueAtTime(300, now);
+            osc.connect(lowpass); lowpass.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + durationMs/1000);
+        }
+
+        function setupKnobHardware(element, rotationCallback) {
+            let dragging = false; let baseAngle = 0; let rotationDeg = 0;
+            function calcAngle(x, y) {
+                const rect = element.getBoundingClientRect();
+                return Math.atan2(y - (rect.top + rect.height/2), x - (rect.left + rect.width/2)) * (180 / Math.PI);
+            }
+            element.addEventListener('mousedown', (e) => {
+                dragging = true; initAudioSystem(); baseAngle = calcAngle(e.clientX, e.clientY) - rotationDeg;
+                document.body.style.cursor = 'grabbing';
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!dragging) return;
+                rotationDeg = calcAngle(e.clientX, e.clientY) - baseAngle;
+                element.style.setProperty('--knob-rotation', `${rotationDeg}deg`); element.style.transform = `rotate(${rotationDeg}deg)`;
+                rotationCallback(rotationDeg);
+            });
+            window.addEventListener('mouseup', () => { dragging = false; document.body.style.cursor = 'default'; });
+            element.addEventListener('touchstart', (e) => { dragging = true; initAudioSystem(); baseAngle = calcAngle(e.touches[0].clientX, e.touches[0].clientY) - rotationDeg; });
+            window.addEventListener('touchmove', (e) => { if (!dragging) return; rotationDeg = calcAngle(e.touches[0].clientX, e.touches[0].clientY) - baseAngle; element.style.setProperty('--knob-rotation', `${rotationDeg}deg`); element.style.transform = `rotate(${rotationDeg}deg)`; rotationCallback(rotationDeg); }, { passive: false });
+            window.addEventListener('touchend', () => dragging = false);
+        }
+
+        let mainScreenNode = document.getElementById('mainScreenNode');
+        let lastPowerStep = 0;
+        setupKnobHardware(powerKnob, (angle) => {
+            let step = Math.floor(angle / 40);
+            if(step !== lastPowerStep) {
+                lastPowerStep = step;
+                powerKnob.classList.add('pressed'); setTimeout(() => powerKnob.classList.remove('pressed'), 110);
+                playClickSound();
+
+                if (systemState === 'OFF') executeCrtBootPipeline();
+                else if (systemState === 'MENU') handleMenuRouteSelection();
+                else if (systemState === 'ORACLE' && !isFuriousNoise) triggerOracleSubmitTransition();
+                else if (systemState === 'DIVINATION_PLAY' && !isFuriousNoise && !isCoinPhysicsRunning && throwHistory.length < 6) {
+                    triggerAutomatedThrowSequence();
+                } else if (systemState === 'INTERPRETATION') {
+                    changeSystemState('ORACLE');
+                } else if (systemState === 'SAVING_ENDING' && ticketRestartHint.style.display === 'block') {
+                    resetTerminalToOracle();
+                } else if (systemState === 'INCENSE') {
+                    if (incenseSubState === 'APPEAL') confirmIncenseAppeal();
+                    else if (incenseSubState === 'SELECT_TIME') confirmSelectedTime();
+                }
+            }
+        });
+
+        let lastMenuStep = 0;
+        setupKnobHardware(menuKnob, (angle) => {
+            let step = Math.floor(angle / 35);
+            if(step !== lastMenuStep) {
+                const isForward = step > lastMenuStep; lastMenuStep = step;
+                playClickSound();
+
+                if (systemState === 'ORACLE' && !isFuriousNoise) changeSystemState('MENU');
+                else if ((systemState === 'DIVINATION_PLAY' || systemState === 'INTERPRETATION') && !isFuriousNoise && !isCoinPhysicsRunning) changeSystemState('MENU');
+                else if (systemState === 'INCENSE' && incenseSubState !== 'SELECT_TIME') {
+                    changeSystemState('MENU');
+                }
+                else if (systemState === 'MENU') {
+                    if (isForward) currentMenuIndex = (currentMenuIndex + 1) % menuData.length;
+                    else currentMenuIndex = (currentMenuIndex - 1 + menuData.length) % menuData.length;
+                    buildMenuDOM();
+                } else if (systemState === 'INCENSE' && incenseSubState === 'SELECT_TIME') {
+                    if (activeTimeField === 'HOUR') {
+                        if (isForward) incenseHour = (incenseHour + 1) % 24;
+                        else incenseHour = (incenseHour - 1 + 24) % 24;
+                    } else {
+                        if (isForward) incenseMin = (incenseMin + 1) % 60;
+                        else incenseMin = (incenseMin - 1 + 60) % 60;
+                    }
+                    updateIncenseRollerUI();
+                }
+            }
+        });
+
+        function makeTextContainerDraggable(container) {
+            let isDown = false; let startX; let scrollLeft;
+            container.addEventListener('mousedown', (e) => {
+                isDown = true; container.style.cursor = 'grabbing';
+                startX = e.pageX - container.offsetLeft; scrollLeft = container.scrollLeft;
+            });
+            container.addEventListener('mouseleave', () => { isDown = false; container.style.cursor = 'default'; });
+            container.addEventListener('mouseup', () => { isDown = false; container.style.cursor = 'default'; });
+            container.addEventListener('mousemove', (e) => {
+                if(!isDown) return; e.preventDefault();
+                const x = e.pageX - container.offsetLeft;
+                const walk = (x - startX) * 1.5; container.scrollLeft = scrollLeft - walk;
+            });
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            makeTextContainerDraggable(interpRightVerticalText);
+        });
+
+        function executeCrtBootPipeline() {
+            changeSystemState('BOOTING'); tvBox.classList.add('booting'); playCrtPowerOnSound();
+            setTimeout(() => {
+                tvBox.classList.remove('booting'); tvBox.classList.add('power-on'); changeSystemState('ORACLE');
+            }, 450);
+        }
+
+        function handleMenuRouteSelection() {
+            const id = menuData[currentMenuIndex].id;
+            if (id === 'ORACLE') changeSystemState('ORACLE');
+            else if (id === 'INCENSE') changeSystemState('INCENSE');
+        }
+
+        function triggerOracleSubmitTransition() {
+            const rawText = oracleInput.value.trim();
+            if (!rawText) return;
+
+            userRawQuestionText = rawText; 
+            oracleInput.blur();
+            stateUIs.ORACLE.style.display = 'none'; 
+
+            isFuriousNoise = true; tvBox.classList.add('furious-noise'); startFuriousWhiteNoise(0.5);
+
+            setTimeout(() => {
+                stopFuriousWhiteNoise(); tvBox.classList.remove('furious-noise'); isFuriousNoise = false;
+                changeSystemState('DIVINATION_PLAY');
+                oracleQueryRecord.innerText = `问: ${rawText}`;
+            }, 1200); 
+        }
+
+        function resetDivinationSandbox() {
+            throwHistory = [];
+            currentLoopThrowCount = 0;
+            hexagramVisualGate.innerHTML = '';
+            loadingScreenNode.style.display = 'none';
+            interpretationMegaBox.style.display = 'none';
+            let throwHistoryProgress = document.getElementById('throwCountProgress');
+            if (throwHistoryProgress) throwHistoryProgress.innerText = "卦象生成中... 0/6";
+            
+            actionStageBtn.style.display = "inline-block";
+            actionStageBtn.innerText = "开始投掷";
+            actionStageBtn.disabled = false;
+            statusLogText.innerText = "请点击按钮启动内卦连投 (连续自动投掷3次)";
+            isCoinPhysicsRunning = false;
+
+            coinPhysicsArray.forEach((coin, idx) => {
+                coin.x = 160 + idx * 120 + (Math.random() * 12 - 6);
+                coin.y = TARGET_TABLE_Y; 
+                coin.vx = 0; coin.vy = 0;
+                coin.rx = 65; coin.ry = 0; coin.rz = 0;
+                coin.bounceCount = 0; coin.squish = 1;
+                
+                const el = document.getElementById(coin.id);
+                if (el) el.style.transform = `translate3d(${coin.x}px, ${coin.y}px, 0px) scale(1)`;
+                
+                const tag = document.getElementById(coin.labelId);
+                if (tag) { tag.style.opacity = '0'; tag.innerText = ''; }
+                updateCoinDOM(coin);
+            });
+        }
+
+        function updateCoinDOM(coin) {
+            const el = document.getElementById(coin.id);
+            if (el) el.style.transform = `translate3d(${coin.x}px, ${coin.y}px, 0px) rotateX(${coin.rx}deg) rotateY(${coin.ry}deg) rotateZ(${coin.rz}deg) scaleY(${coin.squish})`;
+            
+            const tag = document.getElementById(coin.labelId);
+            if (tag) { tag.style.left = (coin.x + 26) + 'px'; tag.style.top = (coin.y + 58) + 'px'; }
+        }
+
+        function triggerAutomatedThrowSequence() {
+            if (isCoinPhysicsRunning || throwHistory.length >= 6) return;
+            isCoinPhysicsRunning = true;
+            actionStageBtn.disabled = true;
+            currentLoopThrowCount = 0; 
+            triggerScreenImpactFlashEffect();
+            executeSingleThrowAnimation();
+        }
+
+        function triggerScreenImpactFlashEffect() {
+            tvBox.classList.remove('glitch-trigger');
+            void tvBox.offsetWidth; 
+            tvBox.classList.add('glitch-trigger');
+            setTimeout(() => { tvBox.classList.remove('glitch-trigger'); }, 360);
+        }
+
+        function executeSingleThrowAnimation() {
+            coinPhysicsArray.forEach(c => {
+                const tag = document.getElementById(c.labelId);
+                if (tag) { tag.style.opacity = '0'; tag.innerText = ''; }
+            });
+            const currentThrowIndex = throwHistory.length + 1;
+            statusLogText.innerText = `法阵激荡中，正在进行第 ${currentThrowIndex} 次抛洒...`;
+            startCoinWhistleSound();
+
+            coinPhysicsArray.forEach((coin, idx) => {
+                coin.x = 160 + idx * 120 + (Math.random() * 16 - 8);
+                coin.y = TARGET_TABLE_Y - 20; 
+                coin.vx = (Math.random() * 6 - 3);     
+                coin.vy = -(12 + Math.random() * 4);   
+                coin.rx = Math.random() * 360; coin.ry = Math.random() * 360; coin.rz = Math.random() * 360;
+                coin.vrx = 16 + Math.random() * 12; coin.vry = 16 + Math.random() * 12; coin.vrz = 5 + Math.random() * 8;
+                coin.bounceCount = 0; coin.squish = 1;
+            });
+            loopAnimationId = requestAnimationFrame(singleThrowPhysicsEngineLoop);
+        }
+
+        function singleThrowPhysicsEngineLoop() {
+            const GRAVITY = 0.54; const BOUNCE_DAMP = 0.42; const FRICTION = 0.92;      
+            let isAnyCoinMoving = false;
+
+            coinPhysicsArray.forEach(coin => {
+                if (coin.squish < 1) coin.squish += 0.08;
+                if (coin.bounceCount < 4) {
+                    isAnyCoinMoving = true; coin.vy += GRAVITY; coin.x += coin.vx; coin.y += coin.vy;
+                    coin.rx += coin.vrx; coin.ry += coin.vry; coin.rz += coin.vrz;
+                    if (coin.y >= TARGET_TABLE_Y) {
+                        coin.y = TARGET_TABLE_Y; 
+                        if (Math.abs(coin.vy) > 1.8) {
+                            coin.vy = -coin.vy * (BOUNCE_DAMP - coin.bounceCount * 0.08); coin.vx *= 0.70; coin.vrx *= -0.4; coin.vry *= -0.4; coin.bounceCount++;
+                            coin.squish = 0.80; playCoinImpactSound();
+                        } else {
+                            coin.bounceCount = 4; coin.vy = 0; coin.vx *= 0.55; coin.vrx = 0; coin.vry = 0; coin.rz = 0;
+                            coin.rx = 65; coin.ry = Math.round(coin.ry / 180) * 180; coin.rz = 0;
+                        }
+                    }
+                    if (coin.x <= 20) { coin.x = 20; coin.vx = -coin.vx * 0.5; }
+                    if (coin.x >= 520) { coin.x = 520; coin.vx = -coin.vx * 0.5; }
+                } else {
+                    if (Math.abs(coin.vx) > 0.08) {
+                        isAnyCoinMoving = true; coin.vx *= FRICTION; coin.x += coin.vx; coin.rz += coin.vx * 1.5;
+                        if (coin.x <= 20 || coin.x >= 520) coin.vx = -coin.vx;
+                    } else { coin.vx = 0; }
+                }
+                updateCoinDOM(coin);
+            });
+
+            if (isAnyCoinMoving) { loopAnimationId = requestAnimationFrame(singleThrowPhysicsEngineLoop); }
+            else { cancelAnimationFrame(loopAnimationId); evaluateSingleThrowSettlement(); }
+        }
+
+        function evaluateSingleThrowSettlement() {
+            let frontCount = 0; 
+            let backCount = 0;  
+            
+            coinPhysicsArray.forEach(coin => {
+                const normRy = Math.abs(coin.ry % 360);
+                let isBack = (normRy > 90 && normRy < 270); 
+                const tag = document.getElementById(coin.labelId);
+                if (tag) {
+                    if (isBack) { backCount++; tag.innerText = "反 (花·陽面)"; }
+                    else { frontCount++; tag.innerText = "正 (字·陰面)"; }
+                    tag.style.opacity = '1'; 
+                }
+            });
+
+            let stepType = ''; let stepSymbol = ''; let stepChanging = false;
+            let baseGen = 0; 
+
+            if (frontCount === 3) { 
+                stepType = '老阳'; stepSymbol = '██████████'; stepChanging = true; baseGen = 1; 
+            }
+            else if (backCount === 3) { 
+                stepType = '老阴'; stepSymbol = '████　████'; stepChanging = true; baseGen = 0; 
+            }
+            else if (backCount === 1 && frontCount === 2) { 
+                stepType = '少阳'; stepSymbol = '██████████'; baseGen = 1; 
+            }
+            else if (backCount === 2 && frontCount === 1) { 
+                stepType = '少阴'; stepSymbol = '████　████'; baseGen = 0; 
+            }
+
+            throwHistory.push({ type: stepType, symbol: stepSymbol, changing: stepChanging, baseGen: baseGen });
+            currentLoopThrowCount++;
+            renderYaoListRecordUI();
+            
+            let throwHistoryProgress = document.getElementById('throwCountProgress');
+            if (throwHistoryProgress) throwHistoryProgress.innerText = `卦象生成中... ${throwHistory.length}/6`;
+
+            if (currentLoopThrowCount < 3 && throwHistory.length < 6) {
+                const logMsg = `第 ${throwHistory.length} 次投掷完毕，1秒后自动连投下一次...`;
+                statusLogText.innerText = logMsg;
+                setTimeout(executeSingleThrowAnimation, 1000);
+            } else {
+                isCoinPhysicsRunning = false;
+                if (throwHistory.length === 3) {
+                    actionStageBtn.innerText = "继续投掷"; actionStageBtn.disabled = false;
+                    statusLogText.innerText = "內卦已成！請再次點擊按鈕，自動连投剩餘3次生成外卦";
+                } else if (throwHistory.length === 6) {
+                    actionStageBtn.style.display = "none"; triggerScreenImpactFlashEffect(); statusLogText.innerText = "";
+                    setTimeout(showLoadingSequence, 350);
+                }
+            }
+        }
+
+        function showLoadingSequence() {
+            coinPhysicsArray.forEach(coin => {
+                const coinEl = document.getElementById(coin.id);
+                const tagEl = document.getElementById(coin.labelId);
+                if (tagEl) { tagEl.style.opacity = '0'; tagEl.innerText = ''; }
+                if (coinEl) gsap.to(coinEl, { scale: 0, duration: 0.25, delay: 0, ease: "power2.in" });
+            });
+
+            setTimeout(() => {
+                if(stateUIs.DIVINATION_PLAY) stateUIs.DIVINATION_PLAY.style.display = 'none';
+                loadingScreenNode.style.display = 'flex';
+                
+                globalDecorations.style.display = 'block';
+
+                glitchTextBox.style.display = 'block';
+                gsap.to(testCardDisc, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.1)" });
+                gsap.to(loadingOrangeTitle, { opacity: 1, duration: 0.25, delay: 0.15 });
+
+                setTimeout(() => {
+                    gsap.to(loadingScreenNode, {
+                        opacity: 0, duration: 0.25, onComplete: () => {
+                            loadingScreenNode.style.display = 'none'; loadingScreenNode.style.opacity = 1;
+                            testCardDisc.style.transform = 'scale(0)'; testCardDisc.style.opacity = 0; loadingOrangeTitle.style.opacity = 0;
+                            glitchTextBox.style.display = 'none';
+                            
+                            globalDecorations.style.display = 'none';
+                            changeSystemState('INTERPRETATION');
+                        }
+                    });
+                }, 2100); 
+            }, 260); 
+        }
+
+        function renderYaoListRecordUI() {
+            hexagramVisualGate.innerHTML = '';
+            throwHistory.forEach((step, index) => {
+                const node = document.createElement('div');
+                node.className = `yao-line-node ${step.changing ? 'changing' : ''}`;
+                let displaySymbol = step.symbol.replace(/　/g, '  ');
+                node.innerHTML = `${index + 1}爻: ${displaySymbol} [${step.type}]`;
+                hexagramVisualGate.appendChild(node);
+            });
+        }
+
+        function createTraceableHTML(rawHTML) {
+            let tempDiv = document.createElement('div');
+            tempDiv.innerHTML = rawHTML;
+            const processNode = (node) => {
+                if (node.nodeType === 3) {
+                    let text = node.nodeValue;
+                    let parent = node.parentNode;
+                    let frag = document.createDocumentFragment();
+                    for (let char of text) {
+                        if (char.trim() === "" || char === "\n") {
+                            frag.appendChild(document.createTextNode(char));
+                        } else {
+                            let span = document.createElement('i');
+                            span.className = 'burn-trace-char';
+                            span.innerText = char;
+                            frag.appendChild(span);
+                        }
+                    }
+                    parent.replaceChild(frag, node);
+                } else if (node.nodeType === 1 && !node.classList.contains('text-layer-title')) {
+                    Array.from(node.childNodes).forEach(processNode);
+                }
+            };
+            Array.from(tempDiv.childNodes).forEach(processNode);
+            return tempDiv.innerHTML;
+        }
+
+        function renderDynamicInterpretationReport() {
+            let benBinary = "";
+            let bianBinary = "";
+            let benLines = [];
+            let hasChangingYao = false;
+
+            throwHistory.forEach(step => {
+                if (step.changing) hasChangingYao = true;
+                let benStr = (step.baseGen === 1) ? '██████████' : '████　████';
+                
+                if (step.changing) {
+                    let mark = (step.baseGen === 1) ? '◯' : '✕';
+                    benStr += `<span class="yao-status-mark">${mark}</span>`;
+                }
+                benLines.push('<div>' + benStr + '</div>');
+            });
+            interpLeftAsciiGua.innerHTML = benLines.join(''); 
+
+            for (let i = throwHistory.length - 1; i >= 0; i--) {
+                let step = throwHistory[i];
+                benBinary += step.baseGen;
+                let bianGen = step.changing ? (step.baseGen === 1 ? 0 : 1) : step.baseGen;
+                bianBinary += bianGen;
+            }
+            
+            let benInfo = getHexagramInfo(benBinary);
+            let bianInfo = getHexagramInfo(bianBinary);
+
+            let titleText = benInfo.title;
+            let reportText = benInfo.report;
+
+            if (hasChangingYao && benBinary !== bianBinary) {
+                titleText += " 之 " + bianInfo.title;
+                reportText += "<br><br>【趨勢衍變】 → 轉向『" + bianInfo.title + "』。<br>提示：" + bianInfo.report;
+            }
+
+            let fullStyledText = '<div class="text-layer-title">' + titleText + '</div><div class="text-layer-body">' + reportText + '</div>';
+
+            let traceableReportHTML = createTraceableHTML(fullStyledText);
+
+            interpRightVerticalText.innerHTML = "";
+            let charIndex = 0;
+            let currentRenderedHTML = "";
+            interpRightVerticalText.scrollLeft = 0;
+
+            function typeNextCharacter() {
+                if (charIndex < traceableReportHTML.length) {
+                    if (traceableReportHTML.charAt(charIndex) === '<') {
+                        let tagEnd = traceableReportHTML.indexOf('>', charIndex);
+                        if (tagEnd !== -1) {
+                            currentRenderedHTML += traceableReportHTML.substring(charIndex, tagEnd + 1);
+                            charIndex = tagEnd + 1;
+                        }
+                    } else {
+                        currentRenderedHTML += traceableReportHTML.charAt(charIndex);
+                        charIndex++;
+                    }
+                    interpRightVerticalText.innerHTML = currentRenderedHTML;
+                    playTypewriterTickAudio(); 
+                    setTimeout(typeNextCharacter, 20);
+                } else {
+                    startInterpretationStayTimer();
+                }
+            }
+            typeNextCharacter();
+        }
+
+        function startInterpretationStayTimer() {
+            if(interpretationTimer) clearTimeout(interpretationTimer);
+            interpretationTimer = setTimeout(() => {
+                interpActionOverlay.style.display = 'flex';
+                gsap.to(interpActionOverlay, { opacity: 1, duration: 0.6 });
+            }, 5000);
+        }
+
+        let ashParticles = [];
+        class AshParticle {
+            constructor(x, y, char) {
+                this.startX = x; this.startY = y; this.x = x; this.y = y; this.char = char;
+                this.vx = (Math.random() - 0.5) * 2.4; this.vy = (Math.random() - 0.4) * 1.2;
+                this.alpha = 1; this.stage = 1; this.jitterRange = 1.0; this.life = 1.0;
+                this.decay = 0.005 + Math.random() * 0.006;
+            }
+            update(canvasHeight) {
+                if (this.stage === 1) {
+                    this.x = this.startX + (Math.random() - 0.5) * this.jitterRange;
+                    this.y = this.startY + (Math.random() - 0.5) * this.jitterRange;
+                    this.jitterRange += 0.18;
+                } else if (this.stage === 2) {
+                    this.vy += 0.16; this.x += this.vx; this.y += this.vy;
+                    if (this.y >= canvasHeight - 12) {
+                        this.y = canvasHeight - 12 - (Math.random() * 4);
+                        this.vx *= 0.1; this.vy = 0; this.stage = 3;
+                    }
+                } else if (this.stage === 3) {
+                    this.life -= this.decay; this.alpha = Math.max(0, this.life);
+                }
+            }
+            draw(cCtx) {
+                cCtx.fillStyle = 'rgba(255, 211, 101, ' + this.alpha + ')';
+                cCtx.font = "bold 12px monospace";
+                cCtx.fillText(this.char, this.x, this.y);
+            }
+        }
+
+        function startBurningEndingPipeline() {
+            interpActionOverlay.style.display = 'none';
+            interpScrollHint.style.display = 'none';
+            tvBox.classList.add('burn-shaking');
+            playBurnSizzlingAudio(5000);
+            ashParticles = [];
+            
+            burningCanvas.style.display = 'block';
+            burningCanvas.width = 560; burningCanvas.height = 410;
+
+            const bezelRect = document.querySelector('.screen-bezel').getBoundingClientRect();
+            const leftLines = interpLeftAsciiGua.querySelectorAll('div');
+            leftLines.forEach((line, lineIdx) => {
+                const lineRect = line.getBoundingClientRect();
+                const lineText = line.innerText;
+                const baseLineX = lineRect.left - bezelRect.left;
+                const baseLineY = lineRect.top - bezelRect.top + 11;
+
+                for(let i=0; i<lineText.length; i++) {
+                    if(lineText.charAt(i) !== ' ' && lineText.charAt(i) !== '\n' && lineText.charAt(i) !== '　') {
+                        const px = baseLineX + (i * 16); const py = baseLineY;
+                        const code = Math.random() > 0.5 ? "1" : "0";
+                        ashParticles.push(new AshParticle(px, py, code));
+                    }
+                }
+            });
+
+            const textTitle = interpRightVerticalText.querySelector('.text-layer-title');
+            if (textTitle) {
+                const titleRect = textTitle.getBoundingClientRect();
+                const tx = titleRect.left - bezelRect.left + titleRect.width/2;
+                const ty = titleRect.top - bezelRect.top + 24;
+                for(let char of textTitle.innerText) {
+                    if(char.trim()) {
+                        const code = Math.random() > 0.5 ? "1" : "0";
+                        ashParticles.push(new AshParticle(tx + (Math.random()-0.5)*10, ty + (Math.random()-0.5)*40, code));
+                    }
+                }
+            }
+
+            const activeChars = interpRightVerticalText.querySelectorAll('.burn-trace-char');
+            activeChars.forEach(charSpan => {
+                const cRect = charSpan.getBoundingClientRect();
+                const px = cRect.left - bezelRect.left + 2;
+                const py = cRect.top - bezelRect.top + 12;
+                if (px > 0 && px < 560 && py > 0 && py < 410) {
+                    const code = Math.random() > 0.5 ? "1" : "0";
+                    ashParticles.push(new AshParticle(px, py, code));
+                }
+            });
+
+            interpLeftAsciiGua.style.opacity = '0';
+            interpRightVerticalText.style.opacity = '0';
+
+            let burnStartTime = Date.now(); let hasSwitchedToFall = false;
+
+            function burnAnimationEngine() {
+                burnCtx.clearRect(0, 0, burningCanvas.width, burningCanvas.height);
+                let elapsed = Date.now() - burnStartTime; let activeParticles = 0;
+
+                if (elapsed > 1500 && !hasSwitchedToFall) {
+                    hasSwitchedToFall = true; ashParticles.forEach(p => p.stage = 2);
+                }
+                ashParticles.forEach(p => {
+                    p.update(burningCanvas.height); p.draw(burnCtx);
+                    if (p.alpha > 0) activeParticles++;
+                });
+
+                if (elapsed < 4500 || activeParticles > 0) { requestAnimationFrame(burnAnimationEngine); } 
+                else { executeFinalTerminalVision(); }
+            }
+            requestAnimationFrame(burnAnimationEngine);
+        }
+
+        function executeFinalTerminalVision() {
+            tvBox.classList.remove('burn-shaking');
+            burnCtx.clearRect(0, 0, 560, 410);
+            burningCanvas.style.display = 'none';
+            stateUIs.INTERPRETATION.style.display = 'none';
+            terminalEndingBox.style.display = 'flex';
+            
+            gsap.to(terminalMiniText, {
+                opacity: 1, duration: 1.5, delay: 0.5,
+                onComplete: () => {
+                    setTimeout(() => {
+                        gsap.to(terminalMiniText, {
+                            opacity: 0, duration: 1.0,
+                            onComplete: () => {
+                                interpLeftAsciiGua.style.opacity = '1';
+                                interpRightVerticalText.style.opacity = '1';
+                                changeSystemState('ORACLE');
+                            }
+                        });
+                    }, 3000);
+                }
+            });
+        }
+
+        function startSavingEndingPipeline() {
+            interpActionOverlay.style.display = 'none';
+            interpScrollHint.style.display = 'none';
+
+            isFuriousNoise = true;
+            tvBox.classList.add('furious-noise');
+            startFuriousWhiteNoise(0.65);
+
+            setTimeout(() => {
+                stopFuriousWhiteNoise();
+                tvBox.classList.remove('furious-noise');
+                isFuriousNoise = false;
+                
+                stateUIs.INTERPRETATION.style.display = 'none';
+                systemState = 'SAVING_BLACKOUT'; 
+
+                setTimeout(() => {
+                    systemState = 'SAVING_ENDING';
+                    tvBox.style.filter = "blur(8px) brightness(0.5)";
+
+                    generateSavingTicketContent();
+                    stateSavingBox.style.display = 'flex';
+
+                    gsap.fromTo(savingTicketBox, 
+                        { opacity: 0, scale: 0.75 },
+                        { 
+                            opacity: 1, scale: 1, duration: 1.2, ease: "back.out(1.1)",
+                            onComplete: () => {
+                                executeRowByRowPrintingEngine();
+                            }
+                        }
+                    );
+                }, 850); 
+
+            }, 850);
+        }
+
+        function generateSavingTicketContent() {
+            let guaLines = [];
+            interpLeftAsciiGua.querySelectorAll('div').forEach(div => {
+                let pureText = div.innerHTML.replace(/<span.*<\/span>/g, '').replace(/[◯✕]/g, '');
+                guaLines.push(`<div>${pureText}</div>`);
+            });
+            ticketAsciiGua.innerHTML = guaLines.join('');
+
+            const gradientThemes = [
+                'theme-starry-dusk',      
+                'theme-peach-oolong',     
+                'theme-mint-soda',        
+                'theme-scattered-gradient',    
+                'theme-polar-neon',           
+                'theme-golden-dune'           
+            ];
+            
+            savingTicketBox.className = "saving-ticket-box"; 
+            const chosenTheme = gradientThemes[Math.floor(Math.random() * gradientThemes.length)];
+            savingTicketBox.classList.add(chosenTheme);
+
+            let benBinary = "";
+            for (let i = throwHistory.length - 1; i >= 0; i--) { benBinary += throwHistory[i].baseGen; }
+            let benInfo = getHexagramInfo(benBinary);
+
+            let textPure = benInfo.title + "：" + benInfo.report.replace(/【/g, "[").replace(/】/g, "] ");
+            let maxLineLen = 14; 
+            ticketTextStream.innerHTML = '';
+            
+            for(let i = 0; i < textPure.length; i += maxLineLen) {
+                let rowStr = textPure.substring(i, i + maxLineLen);
+                let rowDiv = document.createElement('div');
+                rowDiv.className = 'ticket-line-row';
+                rowDiv.innerText = rowStr;
+                ticketTextStream.appendChild(rowDiv);
+            }
+
+            let clickTimestamp = Date.now();
+            let currentYear = new Date().getFullYear();
+            let ganzhiYear = getGanZhiYear(currentYear);
+            ticketEngravedCode.innerText = `ENGRAVED RECORD CODE: #${ganzhiYear}-${clickTimestamp}`;
+        }
+
+        function executeRowByRowPrintingEngine() {
+            const rows = ticketTextStream.querySelectorAll('.ticket-line-row');
+            let rowIndex = 0;
+
+            function printNextLine() {
+                if(rowIndex < rows.length) {
+                    let currentRow = rows[rowIndex];
+                    currentRow.style.visibility = 'visible';
+                    currentRow.style.opacity = '1';
+                    
+                    gsap.fromTo(currentRow, { x: -10, filter: 'blur(1px)' }, { x: 0, filter: 'blur(0px)', duration: 0.1, ease: "linear" });
+                    playTypewriterTickAudio();
+                    
+                    rowIndex++;
+                    setTimeout(printNextLine, 250); 
+                } else {
+                    playCoinImpactSound();
+                    gsap.to(ticketEngravedCode, { opacity: 1, duration: 0.5 });
+                    
+                    setTimeout(() => {
+                        ticketRestartHint.style.display = 'block';
+                    }, 600);
+                }
+            }
+            printNextLine();
+        }
+
+        function resetTerminalToOracle() {
+            gsap.to(savingTicketBox, {
+                opacity: 0, scale: 0.8, duration: 0.4, ease: "power2.in",
+                onComplete: () => {
+                    interpLeftAsciiGua.style.opacity = '1';
+                    interpRightVerticalText.style.opacity = '1';
+                    savingTicketBox.style.opacity = '0';
+                    tvBox.style.filter = "none";
+                    changeSystemState('ORACLE');
+                }
+            });
+        }
+
+        function switchIncenseSubPane(pane) {
+            incenseSubState = pane;
+            document.getElementById('incenseAppealPane').style.display = pane === 'APPEAL' ? 'flex' : 'none';
+            document.getElementById('incenseTimePane').style.display = pane === 'SELECT_TIME' ? 'flex' : 'none';
+            document.getElementById('incenseIgnitePane').style.display = pane === 'IGNITE' ? 'flex' : 'none';
+            document.getElementById('incenseBurningPane').style.display = pane === 'BURNING' ? 'flex' : 'none';
+            document.getElementById('incenseFinishedPane').style.display = pane === 'FINISHED' ? 'flex' : 'none';
+
+            if (pane === 'APPEAL') {
+                const appealInput = document.getElementById('incenseAppealInput');
+                appealInput.value = '';
+                setTimeout(() => appealInput.focus(), 60);
+            } else if (pane === 'SELECT_TIME') {
+                activeTimeField = 'MIN';
+                updateIncenseRollerUI();
+                
+                const stick0 = document.getElementById('stick_0');
+                const stick1 = document.getElementById('stick_1');
+                const stick2 = document.getElementById('stick_2');
+                if (stick0) stick0.style.transform = `scaleY(1)`;
+                if (stick1) stick1.style.transform = `scaleY(1)`;
+                if (stick2) stick2.style.transform = `scaleY(1)`;
+                
+                const flames = document.querySelectorAll('.incense-flame');
+                const defaultHeights = [125, 145, 125];
+                flames.forEach((flame, idx) => {
+                    flame.style.bottom = `${defaultHeights[idx]}px`;
+                    flame.style.transform = `scale(1)`;
+                    flame.style.opacity = `1`;
+                });
+            } else if (pane === 'IGNITE') {
+                setupIncenseIgnitionHandlers();
+            } else if (pane === 'BURNING') {
+                startIncenseCountdown();
+            }
+        }
+
+        function confirmIncenseAppeal() {
+            const val = document.getElementById('incenseAppealInput').value.trim();
+            if (!val) return; 
+            incenseAppealText = val;
+            switchIncenseSubPane('SELECT_TIME');
+        }
+
+        function updateIncenseRollerUI() {
+            const hEl = document.getElementById('rollerHour');
+            const mEl = document.getElementById('rollerMin');
+            hEl.innerText = String(incenseHour).padStart(2, '0');
+            mEl.innerText = String(incenseMin).padStart(2, '0');
+
+            if (activeTimeField === 'HOUR') {
+                hEl.classList.add('active');
+                mEl.classList.remove('active');
+            } else {
+                mEl.classList.add('active');
+                hEl.classList.remove('active');
+            }
+        }
+
+        function confirmSelectedTime() {
+            if (incenseHour === 0 && incenseMin === 0) incenseMin = 1;
+            incenseTotalSeconds = (incenseHour * 3600) + (incenseMin * 60);
+            incenseRemainingSeconds = incenseTotalSeconds;
+            switchIncenseSubPane('IGNITE');
+        }
+
+        function setupIncenseIgnitionHandlers() {
+            const ignitePane = document.getElementById('incenseIgnitePane');
+            let isHolding = false;
+
+            const startIgnite = (e) => {
+                if (incenseSubState !== 'IGNITE' || isHolding) return;
+                isHolding = true;
+                playBurnSizzlingAudio(2000);
+                
+                incenseIgniteTimeout = setTimeout(() => {
+                    if (isHolding) {
+                        triggerScreenImpactFlashEffect();
+                        switchIncenseSubPane('BURNING');
+                    }
+                }, 1500);
+            };
+
+            const stopIgnite = () => {
+                isHolding = false;
+                if (incenseIgniteTimeout) { clearTimeout(incenseIgniteTimeout); incenseIgniteTimeout = null; }
+            };
+
+            ignitePane.onmousedown = startIgnite;
+            ignitePane.onmouseup = stopIgnite;
+            ignitePane.onmouseleave = stopIgnite;
+            ignitePane.ontouchstart = startIgnite;
+            ignitePane.ontouchend = stopIgnite;
+        }
+
+        function startIncenseCountdown() {
+            updateIncenseTimerDisplay();
+            if (incenseInterval) clearInterval(incenseInterval);
+            
+            incenseInterval = setInterval(() => {
+                incenseRemainingSeconds--;
+                updateIncenseTimerDisplay();
+                
+                const progress = incenseRemainingSeconds / incenseTotalSeconds;
+                
+                const stick0 = document.getElementById('stick_0');
+                const stick1 = document.getElementById('stick_1');
+                const stick2 = document.getElementById('stick_2');
+                if (stick0) stick0.style.transform = `scaleY(${progress})`;
+                if (stick1) stick1.style.transform = `scaleY(${progress})`;
+                if (stick2) stick2.style.transform = `scaleY(${progress})`;
+                
+                const flames = document.querySelectorAll('.incense-flame');
+                flames.forEach((flame, idx) => {
+                    const origHeight = initialStickHeights[idx];
+                    const currentHeight = origHeight * progress;
+                    flame.style.bottom = `${currentHeight - 3}px`;
+                    flame.style.transform = `scale(${0.4 + 0.6 * progress})`;
+                    flame.style.opacity = `${0.3 + 0.7 * progress}`;
+                });
+
+                if (incenseRemainingSeconds % 5 === 0) playTypewriterTickAudio();
+
+                if (incenseRemainingSeconds <= 0) {
+                    clearInterval(incenseInterval); incenseInterval = null;
+                    playCrtPowerOnSound();
+                    switchIncenseSubPane('FINISHED');
+                    setTimeout(() => { changeSystemState('MENU'); }, 4000);
+                }
+            }, 1000);
+        }
+
+        function updateIncenseTimerDisplay() {
+            const hrs = Math.floor(incenseRemainingSeconds / 3600);
+            const mins = Math.floor((incenseRemainingSeconds % 3600) / 60);
+            const secs = incenseRemainingSeconds % 60;
+            const totalMins = hrs * 60 + mins;
+            const displayStr = `${String(totalMins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const displayEl = document.getElementById('incenseTimerDisplay');
+            if (displayEl) displayEl.innerText = displayStr;
+        }
+
+        stateSavingBox.addEventListener('click', (e) => {
+            if (systemState === 'SAVING_ENDING' && ticketRestartHint.style.display === 'block') {
+                playClickSound(); resetTerminalToOracle();
+            }
+        });
+
+        burnEndingBtn.addEventListener('click', (e) => { e.stopPropagation(); playClickSound(); startBurningEndingPipeline(); });
+        saveActionBtn.addEventListener('click', (e) => { e.stopPropagation(); playClickSound(); startSavingEndingPipeline(); });
+        actionStageBtn.addEventListener('click', triggerAutomatedThrowSequence);
+        
+        oracleInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                if (systemState === 'ORACLE' && !isFuriousNoise) triggerOracleSubmitTransition();
+            } else if (!isFuriousNoise) { playWoodFishSound(); }
+        });
+        oracleSubmitBtn.addEventListener('click', () => {
+            if (systemState === 'ORACLE' && !isFuriousNoise) triggerOracleSubmitTransition();
+        });
+
+        document.getElementById('incenseAppealInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                if (systemState === 'INCENSE' && incenseSubState === 'APPEAL') confirmIncenseAppeal();
+            } else { playWoodFishSound(); }
+        });
+        document.getElementById('incenseAppealSubmitBtn').addEventListener('click', () => {
+            if (systemState === 'INCENSE' && incenseSubState === 'APPEAL') { confirmIncenseAppeal(); playClickSound(); }
+        });
+
+        document.getElementById('rollerHour').addEventListener('click', () => { activeTimeField = 'HOUR'; updateIncenseRollerUI(); playClickSound(); });
+        document.getElementById('rollerMin').addEventListener('click', () => { activeTimeField = 'MIN'; updateIncenseRollerUI(); playClickSound(); });
+        document.getElementById('incenseSelectBtn').addEventListener('click', () => { confirmSelectedTime(); playClickSound(); });
+
+        window.addEventListener('resize', syncSize);
+    </script>
+</body>
+</html>
